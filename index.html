@@ -1,0 +1,748 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>General Pathology — Book Quiz (NotebookLM Style)</title>
+<style>
+  :root {
+    --bg: #0f141c;
+    --surface: #171f2b;
+    --surface-2: #1f2a3a;
+    --border: #2c3a4f;
+    --text: #e8eef6;
+    --muted: #93a3b8;
+    --accent: #4c9aff;
+    --accent-soft: rgba(76,154,255,0.14);
+    --ok: #2ecc71;
+    --ok-soft: rgba(46,204,113,0.14);
+    --bad: #ff5c6c;
+    --bad-soft: rgba(255,92,108,0.14);
+    --warn: #f5b041;
+  }
+  [data-theme="light"] {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-2: #eef3f9;
+    --border: #d7e0ec;
+    --text: #152030;
+    --muted: #5a6b82;
+    --accent: #1d6fe5;
+    --accent-soft: rgba(29,111,229,0.10);
+    --ok: #1e9e54;
+    --ok-soft: rgba(30,158,84,0.11);
+    --bad: #d9384a;
+    --bad-soft: rgba(217,56,74,0.11);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Arabic", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 18px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .header-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .brand span.badge {
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .stat-pill {
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .stat-pill b { color: var(--text); }
+  .stat-pill.ok b { color: var(--ok); }
+  .stat-pill.bad b { color: var(--bad); }
+  button.icon-btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  button.icon-btn:hover { border-color: var(--accent); }
+  main {
+    flex: 1;
+    max-width: 860px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 18px 16px 40px;
+  }
+  .filters {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .chip {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .15s;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--text); }
+  .chip.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .sub-filters {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .progress-wrap {
+    height: 6px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #2ecc71);
+    width: 0%;
+    transition: width .25s ease;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 22px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+  }
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .meta-tag {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .q-text {
+    font-size: 19px;
+    line-height: 1.5;
+    font-weight: 600;
+    margin: 0 0 20px;
+    direction: ltr;
+    text-align: left;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    direction: ltr;
+    padding: 13px 15px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.45;
+    cursor: pointer;
+    transition: .15s;
+  }
+  .opt:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .opt:disabled { cursor: default; }
+  .opt .letter {
+    min-width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .opt.correct {
+    border-color: var(--ok);
+    background: var(--ok-soft);
+  }
+  .opt.correct .letter {
+    background: var(--ok);
+    color: #fff;
+    border-color: var(--ok);
+  }
+  .opt.wrong {
+    border-color: var(--bad);
+    background: var(--bad-soft);
+  }
+  .opt.wrong .letter {
+    background: var(--bad);
+    color: #fff;
+    border-color: var(--bad);
+  }
+  .feedback {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    display: none;
+    animation: fadeIn .2s ease;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--ok-soft); border-color: var(--ok); }
+  .feedback.bad { background: var(--bad-soft); border-color: var(--bad); }
+  .feedback .fb-title {
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+  .feedback.ok .fb-title { color: var(--ok); }
+  .feedback.bad .fb-title { color: var(--bad); }
+  .feedback .fb-en {
+    font-size: 14px;
+    line-height: 1.5;
+    direction: ltr;
+    text-align: left;
+    margin-bottom: 6px;
+  }
+  .feedback .fb-ar {
+    font-size: 14px;
+    line-height: 1.6;
+    direction: rtl;
+    text-align: right;
+    color: var(--muted);
+    border-top: 1px dashed var(--border);
+    padding-top: 6px;
+    margin-top: 6px;
+  }
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    gap: 10px;
+  }
+  .btn {
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .grid-toggle {
+    margin-top: 14px;
+    text-align: center;
+  }
+  .q-grid {
+    display: none;
+    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+    gap: 6px;
+    margin-top: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .q-grid.show { display: grid; }
+  .q-dot {
+    height: 34px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .q-dot.current { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .q-dot.ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  .q-dot.bad { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+  .hint {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 14px;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  @media (max-width: 560px) {
+    .q-text { font-size: 16.5px; }
+    .card { padding: 18px 15px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      General Pathology Book Quiz
+      <span class="badge">CamScanner Exact • 219 Qs</span>
+    </div>
+    <div class="top-actions">
+      <div class="stat-pill">Answered: <b id="s-done">0</b>/<b id="s-total">0</b></div>
+      <div class="stat-pill ok">✓ <b id="s-ok">0</b></div>
+      <div class="stat-pill bad">✗ <b id="s-bad">0</b></div>
+      <span class="stat-pill" id="save-status" style="color:var(--ok)">Saved ✓</span>
+      <button class="icon-btn" id="export-btn" title="Download backup JSON">Export</button>
+      <button class="icon-btn" id="import-btn" title="Restore backup JSON">Import</button>
+      <input type="file" id="import-file" accept=".json" style="display:none">
+      <button class="icon-btn" id="theme-btn" title="Toggle Dark/Light">Light</button>
+      <button class="icon-btn" id="reset-btn" title="Reset progress">Reset</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="filters" id="ch-filters"></div>
+  <div class="sub-filters">
+    <div class="filters" style="margin:0" id="type-filters">
+      <button class="chip active" data-type="all">All Types</button>
+      <button class="chip" data-type="mcq">MCQ</button>
+      <button class="chip" data-type="tf">True / False</button>
+      <button class="chip" data-type="wrong">Wrong Only</button>
+    </div>
+    <button class="icon-btn" id="shuffle-btn">Shuffle</button>
+  </div>
+
+  <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+
+  <div class="card" id="quiz-card">
+    <div class="meta-row">
+      <span class="meta-tag" id="meta-ch">Chapter</span>
+      <span id="meta-pos">1 / 1</span>
+    </div>
+    <h2 class="q-text" id="q-text"></h2>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback">
+      <div class="fb-title" id="fb-title"></div>
+      <div class="fb-en" id="fb-en"></div>
+      <div class="fb-ar" id="fb-ar"></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn" id="prev-btn">← Previous</button>
+      <button class="btn" id="grid-btn">Jump to Q</button>
+      <button class="btn primary" id="next-btn">Next →</button>
+    </div>
+  </div>
+
+  <div class="q-grid" id="q-grid"></div>
+  <div class="hint">Shortcuts: <b>1–5</b> / <b>A–E</b> choose option · <b>← / →</b> or <b>Enter</b> navigate · Progress auto-saves</div>
+</main>
+
+<script>
+const ALL_Q = [{"id": "c1_m01", "ch": 1, "p": "P01", "type": "mcq", "num": "1", "q": "All of the following changes are associated with necrosis except:", "opts": ["Pyknosis.", "Karyorrhexis.", "Mitosis.", "Karyolysis."], "ans": 2, "exp": "Nuclear changes of necrosis are pyknosis, karyorrhexis, and karyolysis — not mitosis (cell division).", "ar": "تغيرات النواة في الـ necrosis هي pyknosis وkaryorrhexis وkaryolysis؛ أما الـ mitosis فهو انقسام خلوي طبيعي."}, {"id": "c1_m02", "ch": 1, "p": "P01", "type": "mcq", "num": "2", "q": "Which of the following conditions is characterized by liquefactive necrosis?", "opts": ["Lung infarction.", "Cerebral (brain) infarction.", "Myocardial (heart) infarction.", "Tuberculosis."], "ans": 1, "exp": "Ischemic injury of the brain causes liquefactive necrosis due to high lipid content and lysosomal enzymes.", "ar": "جلطة المخ (cerebral infarction) تعمل liquefactive necrosis لأن نسيج المخ غني بالدهون والإنزيمات المحللة."}, {"id": "c1_m03", "ch": 1, "p": "P01", "type": "mcq", "num": "3", "q": "Karyorrhexis means:", "opts": ["Swelling of the nucleus.", "Shrinkage of the nucleus.", "Fragmentation of the nucleus.", "Dissolving of the nucleus."], "ans": 2, "exp": "Pyknosis = shrinkage/condensation; Karyorrhexis = fragmentation; Karyolysis = dissolution.", "ar": "Pyknosis = انكماش النواة، Karyorrhexis = تفتت النواة، Karyolysis = ذوبان النواة."}, {"id": "c1_m04", "ch": 1, "p": "P01", "type": "mcq", "num": "4", "q": "The action of putrefactive bacteria on necrotic tissue:", "opts": ["Infarction.", "Gangrene.", "Embolism.", "Caseous necrosis."], "ans": 1, "exp": "Gangrene is massive tissue necrosis followed by putrefaction by putrefactive bacteria.", "ar": "الـ Gangrene هو نخر (necrosis) واسع تتبعه بكتيريا التعفن (putrefactive bacteria)."}, {"id": "c1_m05", "ch": 1, "p": "P01", "type": "mcq", "num": "5", "q": "Which of the following is the most common cause of cell injury?", "opts": ["Chemical injury.", "Autoimmune diseases.", "Hypoxia.", "Infections."], "ans": 2, "exp": "Hypoxia (oxygen deprivation) is the most common cause of cell injury.", "ar": "نقص الأكسجين (Hypoxia) هو السبب الأكثر شيوعًا لإصابة الخلية."}, {"id": "c1_m06", "ch": 1, "p": "P01", "type": "mcq", "num": "6", "q": "Which of the following describes hyperplasia?", "opts": ["Increase in the number of cells in an organ or tissue.", "Decrease in the number of cells in an organ or tissue.", "Increase in individual cell size in an organ or tissue.", "Reversible change in which one cell type is replaced by another type."], "ans": 0, "exp": "Hyperplasia = ↑ number of cells; Hypertrophy = ↑ size of cells; Atrophy = ↓ size/number; Metaplasia = replacement of cell type.", "ar": "Hyperplasia زيادة عدد الخلايا، بينما Hypertrophy زيادة حجم الخلية نفسها."}, {"id": "c1_m07", "ch": 1, "p": "P01", "type": "mcq", "num": "7", "q": "Steatosis is....", "opts": ["Intracellular accumulation of lipids.", "Intracellular accumulation of proteins.", "Intracellular accumulation of pigments.", "Intracellular accumulation of water."], "ans": 0, "exp": "Steatosis (fatty change) is abnormal intracellular accumulation of triglycerides/lipids in parenchymal cells (commonly liver).", "ar": "Steatosis هو تراكم الدهون داخل الخلايا غير الدهنية وخاصة الكبد."}, {"id": "c1_m08", "ch": 1, "p": "P01", "type": "mcq", "num": "8", "q": "Which of the following is not a common cellular adaptation to stress?", "opts": ["Hypertrophy.", "Metaplasia.", "Necrosis.", "Hyperplasia."], "ans": 2, "exp": "Necrosis is irreversible cell death, not a reversible cellular adaptation.", "ar": "الـ Necrosis موت خلوي غير عكسي، وليس تكيفًا (adaptation) مع الإجهاد."}, {"id": "c1_m09", "ch": 1, "p": "P02", "type": "mcq", "num": "9", "q": "Which of the following is not a characteristic of apoptosis?", "opts": ["Increased cell size.", "Nuclear fragmentation.", "DNA fragmentation.", "Intact plasma membrane.", "Lack of inflammation."], "ans": 0, "exp": "In apoptosis, the cell shrinks (not swells), membrane stays intact, and there is no inflammation.", "ar": "في الـ apoptosis الخلية بتنكمش (cell shrinkage) مش بتتضخم، والغشاء بيبقى سليم بدون التهاب."}, {"id": "c1_m10", "ch": 1, "p": "P02", "type": "mcq", "num": "10", "q": "Hypertrophy is associated with all of the following except:", "opts": ["Increased synthesis of structural proteins.", "Larger cell size.", "Increased number of cells.", "Larger organ size.", "Increased size of mitochondria."], "ans": 2, "exp": "Hypertrophy increases cell size only; increased cell number is hyperplasia.", "ar": "الـ Hypertrophy بيزود حجم الخلية والعضيات والبروتينات، لكن زيادة العدد اسمها Hyperplasia."}, {"id": "c1_m11", "ch": 1, "p": "P02", "type": "mcq", "num": "11", "q": ".....cell injury cannot regenerate or form fibrous tissue, but instead it forms liquefied necrosis.", "opts": ["Heart.", "Liver.", "Brain.", "Skeletal muscle."], "ans": 2, "exp": "Brain tissue undergoes liquefactive necrosis following ischemic injury and forms a cystic space.", "ar": "المخ عند الإصابة الإقفارية بيعمل liquefactive necrosis ويتكون فراغ كيسي."}, {"id": "c1_m12", "ch": 1, "p": "P02", "type": "mcq", "num": "12", "q": "Which of the following types of necrosis is most commonly associated with ischemic injury?", "opts": ["Coagulative necrosis.", "Caseous necrosis.", "Fat necrosis.", "Gangrenous necrosis."], "ans": 0, "exp": "Coagulative necrosis is typical of ischemia in solid organs (heart, kidney, spleen) — except the brain.", "ar": "الـ Coagulative necrosis هو الأشهر مع نقص التروية في الأعضاء الصلبة ماعدا المخ."}, {"id": "c1_m13", "ch": 1, "p": "P02", "type": "mcq", "num": "13", "q": "A 19-year-old woman gives birth to her first child and breast-feeds for almost a year without complications. Which cellular process in the breast during pregnancy allowed her to nurse the infant?", "opts": ["Lobular hypertrophy.", "Ductal dysplasia.", "Lobular atrophy.", "Ductal metaplasia.", "Lobular hyperplasia."], "ans": 4, "exp": "Physiological lobular hyperplasia of the breast occurs during pregnancy under hormonal stimulation.", "ar": "تضخم غدد الثدي أثناء الحمل والرضاعة مثال على physiological lobular hyperplasia."}, {"id": "c1_m14", "ch": 1, "p": "P02", "type": "mcq", "num": "14", "q": "A 68-year-old female suddenly lost consciousness and could not speak or move her right arm and leg. Two months later, a head CT scan showed a large cystic area in her left parietal lobe. Which pathologic process occurred?", "opts": ["Fat necrosis.", "Coagulative necrosis.", "Apoptosis.", "Liquefactive necrosis.", "Caseous necrosis."], "ans": 3, "exp": "Cerebral infarction (stroke) results in liquefactive necrosis leaving a fluid-filled cystic cavity.", "ar": "السكتة الدماغية بتسيب تجويف كيسي ناتج عن liquefactive necrosis."}, {"id": "c1_m15", "ch": 1, "p": "P03", "type": "mcq", "num": "15", "q": "A 32-year-old male experiences heartburn from acid reflux into the lower esophagus. The esophageal squamous epithelium changes into columnar epithelium with goblet cells. Which alteration has occurred?", "opts": ["Squamous epithelial dysplasia.", "Mucosal hypertrophy.", "Columnar metaplasia.", "Atrophy of lamina propria.", "Mucosal hyperplasia."], "ans": 2, "exp": "Barrett's esophagus is columnar metaplasia (stratified squamous → columnar with goblet cells) from chronic GERD.", "ar": "مريء باريت (Barrett's esophagus) مثال كلاسيكي على columnar metaplasia."}, {"id": "c1_m16", "ch": 1, "p": "P03", "type": "mcq", "num": "16", "q": "A 16-year-old boy had a small portion of the left lobe of his liver removed after blunt trauma. Two months later, CT shows the liver has nearly regained its original size. Which process explains this?", "opts": ["Apoptosis.", "Dysplasia.", "Hyperplasia.", "Hypertrophy.", "Steatosis."], "ans": 2, "exp": "Hepatocytes are stable cells capable of compensatory hyperplasia after partial hepatectomy.", "ar": "خلايا الكبد stable cells فبتعوض الجزء المستأصل بالـ compensatory hyperplasia."}, {"id": "c1_m17", "ch": 1, "p": "P03", "type": "mcq", "num": "17", "q": "A 51-year-old male has a blood pressure of 150/95 mm Hg. If untreated for years, which cellular alteration will be seen in the heart?", "opts": ["Atrophy.", "Hyperplasia.", "Metaplasia.", "Hemosiderosis.", "Hypertrophy."], "ans": 4, "exp": "Chronic hypertension causes left ventricular pressure overload → pathological myocardial hypertrophy.", "ar": "ارتفاع الضغط المزمن بيعمل pathological hypertrophy في عضلة القلب لأنها خلايا دائمة."}, {"id": "c1_m18", "ch": 1, "p": "P03", "type": "mcq", "num": "18", "q": "Which of the following aids in development of cell swelling when the cell membrane loses its integrity?", "opts": ["Na+ movement into the cell.", "Na+ movement out of the cell.", "K+ movement into the cell.", "K+ movement out of the cell."], "ans": 0, "exp": "Failure of the Na+/K+ ATPase pump causes Na+ (and water) to enter the cell and K+ to leak out → cell swelling.", "ar": "توقف مضخة الصوديوم والبوتاسيوم يخلي Na+ يدخل الخلية ومعاه مية فتتورم (hydropic swelling)."}, {"id": "c1_m19", "ch": 1, "p": "P03", "type": "mcq", "num": "19", "q": "A 55-year-old man has hepatocellular cancer secondary to hepatitis C. If the cancerous region is removed, which process would the remaining cells undergo?", "opts": ["Compensatory hypertrophy.", "Compensatory hyperplasia.", "Compensatory metaplasia.", "Compensatory dysplasia."], "ans": 1, "exp": "Remaining hepatocytes proliferate to restore liver mass (compensatory hyperplasia).", "ar": "تعويض نسيج الكبد بعد الاستئصال الجزئي بيتم بالـ compensatory hyperplasia."}, {"id": "c1_m20", "ch": 1, "p": "P04", "type": "mcq", "num": "20", "q": "An individual developed tuberculosis. On examination, the lung tissues were soft and granular like clumped cheese. Which of the following is the most likely cause?", "opts": ["Coagulative necrosis.", "Liquefactive necrosis.", "Caseous necrosis.", "Fat necrosis."], "ans": 2, "exp": "Caseous necrosis has a soft, cheesy appearance and is characteristic of tuberculosis.", "ar": "الـ Caseous necrosis شكله شبه الجبن المفتت وهو مميز لمرض الدرن (TB)."}, {"id": "c1_m21", "ch": 1, "p": "P04", "type": "mcq", "num": "21", "q": "A 53-year-old woman has a blood pressure of 150/95 mm Hg. If her hypertension remains untreated for years, which alteration would most likely be seen in her myocardium?", "opts": ["Apoptosis.", "Dysplasia.", "Hyperplasia.", "Hypertrophy.", "Metaplasia."], "ans": 3, "exp": "Cardiac myocytes are permanent cells and adapt to increased workload by hypertrophy.", "ar": "خلايا عضلة القلب دائمة (permanent)، فتتكيف مع الضغط العالي بالـ hypertrophy."}, {"id": "c1_m22", "ch": 1, "p": "P04", "type": "mcq", "num": "22", "q": "After several weeks of immobilization of the leg in a plaster cast, the diameter of the calf often decreases. This change results from which alteration in the calf muscles? (Book asks: type = Pathological atrophy.)", "opts": ["Aplasia.", "Hypoplasia.", "Atrophy.", "Hypertrophy.", "Hyaline changes."], "ans": 2, "exp": "Immobilization causes pathological disuse atrophy (shrinkage of muscle cells from reduced workload).", "ar": "التجبير وقلة الحركة بيعملوا pathological disuse atrophy في عضلات الساق."}, {"id": "c1_t01", "ch": 1, "p": "P04", "type": "tf", "num": "T1", "q": "Endogenous toxins and immunologic reactions (e.g., autoimmune diseases) are not considered causes of cell injury.", "opts": ["True", "False"], "ans": 1, "exp": "False — both endogenous toxins and immunologic reactions are recognized causes of cell injury.", "ar": "خطأ — السموم الداخلية والتفاعلات المناعية من أسباب إصابة الخلية."}, {"id": "c1_t02", "ch": 1, "p": "P04", "type": "tf", "num": "T2", "q": "ATP depletion results in the overproduction of oxygen-derived free radicals due to an imbalance between free radical generation and the radical defense system.", "opts": ["True", "False"], "ans": 0, "exp": "True — the cell injury lecture links ATP depletion and oxidative stress to excess free radicals.", "ar": "صح — نقص ATP يرتبط بزيادة إنتاج الجذور الحرة (oxygen-derived free radicals)."}, {"id": "c1_t03", "ch": 1, "p": "P04", "type": "tf", "num": "T3", "q": "In hydropic degeneration, the affected organ is typically shrunken and the cut surface is concave.", "opts": ["True", "False"], "ans": 1, "exp": "False — the organ is enlarged, pale, soft, and its cut surface bulges out.", "ar": "خطأ — العضو بيكون متضخم وشاحب وسطح القطع محدب (bulges)."}, {"id": "c1_t04", "ch": 1, "p": "P04", "type": "tf", "num": "T4", "q": "Fatty change in the liver can be caused by starvation with fat mobilization from fat stores.", "opts": ["True", "False"], "ans": 0, "exp": "True — starvation mobilizes free fatty acids from adipose tissue to the liver.", "ar": "صح — الجوع الشديد يحرك الدهون من مخازنها إلى الكبد."}, {"id": "c1_t05", "ch": 1, "p": "P04", "type": "tf", "num": "T5", "q": "Physiologic atrophy can occur in the thymus and lymph nodes as a normal process of aging.", "opts": ["True", "False"], "ans": 0, "exp": "True — age-related involution of the thymus/lymph nodes is physiologic atrophy.", "ar": "صح — ضمور الغدة الثيموسية والعقد الليمفاوية مع التقدم في السن ضمور فسيولوجي."}, {"id": "c1_t06", "ch": 1, "p": "P04", "type": "tf", "num": "T6", "q": "Hypertrophy involves an increase in both the size and the number of parenchymal cells.", "opts": ["True", "False"], "ans": 1, "exp": "False — hypertrophy increases cell size alone without changing cell number.", "ar": "خطأ — الـ Hypertrophy يزيد حجم الخلايا فقط وليس عددها."}, {"id": "c1_t07", "ch": 1, "p": "P04", "type": "tf", "num": "T7", "q": "Labile cells (e.g., skin epithelium) and stable cells (e.g., liver parenchyma) can undergo hyperplasia, while permanent cells cannot.", "opts": ["True", "False"], "ans": 0, "exp": "True — permanent cells (neurons, cardiac muscle) cannot divide to undergo hyperplasia.", "ar": "صح — الخلايا المتجددة والمستقرة تقدر تعمل hyperplasia، بعكس الخلايا الدائمة."}, {"id": "c1_t08", "ch": 1, "p": "P04", "type": "tf", "num": "T8", "q": "Barrett's esophagus is an example of squamous metaplasia where columnar epithelium changes to squamous epithelium.", "opts": ["True", "False"], "ans": 1, "exp": "False — it is columnar metaplasia (normal squamous → columnar epithelium with goblet cells).", "ar": "خطأ — العكس: النسيج الحرشفي (squamous) يتحول إلى عمودي (columnar)."}, {"id": "c1_t09", "ch": 1, "p": "P04", "type": "tf", "num": "T9", "q": "Morphologic changes of necrosis can be seen by light microscopy immediately (within minutes) after cell death.", "opts": ["True", "False"], "ans": 1, "exp": "False — light microscopic changes take hours to appear after cell death.", "ar": "خطأ — التغيرات الشكلية للـ necrosis تحت الميكروسكوب الضوئي بتحتاج عدة ساعات لتظهر."}, {"id": "c1_t10", "ch": 1, "p": "P04", "type": "tf", "num": "T10", "q": "Karyolysis is the process where the nucleus dissolves and disappears.", "opts": ["True", "False"], "ans": 0, "exp": "True — karyolysis is complete enzymatic dissolution/fading of the nucleus.", "ar": "صح — Karyolysis هو ذوبان واختفاء النواة."}, {"id": "c1_t11", "ch": 1, "p": "P05", "type": "tf", "num": "T11", "q": "Coagulative necrosis is the typical type of necrosis found in the brain following ischemic injury.", "opts": ["True", "False"], "ans": 1, "exp": "False — brain ischemia characteristically causes liquefactive necrosis.", "ar": "خطأ — نقص التروية في المخ يسبب liquefactive necrosis."}, {"id": "c1_t12", "ch": 1, "p": "P05", "type": "tf", "num": "T12", "q": "Caseous necrosis is characteristically found in the center of foci of tuberculous infections and resembles dry cheese.", "opts": ["True", "False"], "ans": 0, "exp": "True — caseous necrosis is classic for tuberculosis.", "ar": "صح — الـ caseous necrosis مميز لبؤر الدرن ويشبه الجبن الجاف."}, {"id": "c1_t13", "ch": 1, "p": "P05", "type": "tf", "num": "T13", "q": "Apoptosis is invariably accompanied by a severe inflammatory reaction in the surrounding tissue.", "opts": ["True", "False"], "ans": 1, "exp": "False — apoptosis causes little or no inflammation because membranes remain intact.", "ar": "خطأ — الـ apoptosis لا يصحبه التهاب عادةً."}, {"id": "c1_t14", "ch": 1, "p": "P05", "type": "tf", "num": "T14", "q": "Dry gangrene typically affects internal organs like the lungs and intestines because evaporation is not allowed.", "opts": ["True", "False"], "ans": 1, "exp": "False — that describes wet gangrene; dry gangrene affects exposed limbs/extremities.", "ar": "خطأ — هذا وصف الغرغرينا الرطبة (wet gangrene)."}, {"id": "c1_t15", "ch": 1, "p": "P05", "type": "tf", "num": "T15", "q": "Gas gangrene is a medical emergency because of its ability to quickly spread to surrounding tissues and cause rapid toxemia and shock.", "opts": ["True", "False"], "ans": 0, "exp": "True — Clostridium infection causes rapid spread, gas production, severe toxemia, and shock.", "ar": "صح — الغرغرينا الغازية حالة طوارئ خطيرة لسرعة انتشارها وتسمم الدم."}, {"id": "c1_t16", "ch": 1, "p": "P05", "type": "tf", "num": "T16", "q": "Abscess is an example of fat necrosis.", "opts": ["True", "False"], "ans": 1, "exp": "False — an abscess is an example of liquefactive necrosis (suppurative/pus).", "ar": "خطأ — الخراج مثال على liquefactive necrosis."}, {"id": "c1_t17", "ch": 1, "p": "P05", "type": "tf", "num": "T17", "q": "Apoptosis is associated with inflammatory reaction.", "opts": ["True", "False"], "ans": 1, "exp": "False — apoptosis typically lacks an inflammatory reaction.", "ar": "خطأ — الـ apoptosis بدون تفاعل التهابي."}, {"id": "c1_t18", "ch": 1, "p": "P05", "type": "tf", "num": "T18", "q": "Zenker's necrosis affects the rectus abdominis muscle in cases of typhoid fever.", "opts": ["True", "False"], "ans": 0, "exp": "True — Zenker's (hyaline/waxy) degeneration is coagulative necrosis of the rectus abdominis in typhoid fever.", "ar": "صح — Zenker's necrosis يصيب عضلة البطن المستقيمة في حمى التيفود."}, {"id": "c1_t19", "ch": 1, "p": "P05", "type": "tf", "num": "T19", "q": "Metaplasia is defined as a reversible change of one type of epithelial or mesenchymal adult cells to another type of adult epithelial or mesenchymal cells.", "opts": ["True", "False"], "ans": 0, "exp": "True — classic definition of metaplasia.", "ar": "صح — تحول عكسي من نوع خلايا بالغ لنوع آخر بالغ."}, {"id": "c2_m01", "ch": 2, "p": "P07", "type": "mcq", "num": "1", "q": "Which of the following best defines inflammation?", "opts": ["Invasion of the body by microbes.", "A protective response intended to eliminate the cause of injury and damaged tissue.", "Uncontrolled cell growth due to chronic irritation.", "Autoimmune destruction of normal tissue."], "ans": 1, "exp": "Inflammation is a protective vascularized host response to eliminate the cause of injury and necrotic tissue.", "ar": "الالتهاب استجابة وقائية للجسم للتخلص من سبب الإصابة والأنسجة التالفة."}, {"id": "c2_m02", "ch": 2, "p": "P07", "type": "mcq", "num": "2", "q": "Inflammation is distinct from infection because:", "opts": ["Infection always causes fever, but inflammation does not.", "Inflammation is caused only by non-infectious agents.", "Inflammation is a host response; infection is microbial invasion.", "Infection is always chronic, but inflammation is always acute."], "ans": 2, "exp": "Infection = invasion/multiplication by microbes; inflammation = the host's tissue response.", "ar": "العدوى (infection) هي غزو الميكروبات، بينما الالتهاب (inflammation) هو رد فعل الجسم."}, {"id": "c2_m03", "ch": 2, "p": "P07", "type": "mcq", "num": "3", "q": "Which suffix is commonly added to denote inflammation of a tissue/organ?", "opts": ["-itis.", "-osis.", "-oma.", "-emia."], "ans": 0, "exp": "The suffix '-itis' denotes inflammation (e.g., appendicitis, gastritis).", "ar": "المقطع '-itis' يُضاف لاسم العضو للدلالة على الالتهاب."}, {"id": "c2_m04", "ch": 2, "p": "P07", "type": "mcq", "num": "4", "q": "Which of the following is an exception to the '-itis' naming rule?", "opts": ["Appendicitis.", "Gastritis.", "Pneumonia.", "Colitis."], "ans": 2, "exp": "Pneumonia (inflammation of the lung) does not end in '-itis'.", "ar": "الالتهاب الرئوي (Pneumonia) استثناء من قاعدة '-itis'."}, {"id": "c2_m05", "ch": 2, "p": "P08", "type": "mcq", "num": "5", "q": "Acute inflammation is primarily mediated by which cell type in the early stages?", "opts": ["Lymphocytes.", "Eosinophils.", "Macrophages.", "Neutrophils."], "ans": 3, "exp": "Neutrophils (PMNs) predominate in the first 24–48 hours of acute inflammation.", "ar": "النيوتروفيلز (Neutrophils) هي الخلايا الأساسية في بداية الالتهاب الحاد."}, {"id": "c2_m06a", "ch": 2, "p": "P08", "type": "mcq", "num": "6a", "q": "Which of the following is not a cause of acute inflammation?", "opts": ["Bacterial infection.", "Ischemia (e.g., myocardial infarction).", "Hypertension.", "Foreign bodies (e.g., sutures)."], "ans": 2, "exp": "Hypertension itself is not a direct cause of acute inflammation (unlike infection, ischemia, foreign bodies).", "ar": "ارتفاع ضغط الدم ليس سببًا مباشرًا للالتهاب الحاد."}, {"id": "c2_m07a", "ch": 2, "p": "P08", "type": "mcq", "num": "7a", "q": "The earliest vascular change in acute inflammation is:", "opts": ["Vasodilatation.", "Increased vascular permeability.", "Stasis of blood flow.", "Transient vasoconstriction."], "ans": 3, "exp": "The very first (transient) vascular event is brief arteriolar vasoconstriction lasting seconds.", "ar": "أول تغير وعائي هو انقباض لحظي مؤقت (transient vasoconstriction)."}, {"id": "c2_m08a", "ch": 2, "p": "P08", "type": "mcq", "num": "8a", "q": "Vasodilatation in acute inflammation leads to which cardinal signs?", "opts": ["Pain and loss of function.", "Redness and warmth.", "Swelling and pain.", "Fever and leukocytosis."], "ans": 1, "exp": "Increased blood flow from vasodilation causes rubor (redness) and calor (warmth).", "ar": "توسع الأوعية الدموية يسبب الاحمرار (redness) والسخونة (warmth)."}, {"id": "c2_m06b", "ch": 2, "p": "P08", "type": "mcq", "num": "6b", "q": "Increased vascular permeability in acute inflammation is most commonly caused by:", "opts": ["Direct endothelial injury.", "Contraction of endothelial cells.", "Apoptosis of pericytes.", "Platelet aggregation."], "ans": 1, "exp": "Contraction of endothelial cells (mediated by histamine, bradykinin, leukotrienes) is the most common mechanism.", "ar": "انكماش الخلايا المبطنة للأوعية (endothelial cell contraction) هو الآلية الأكثر شيوعًا."}, {"id": "c2_m07b", "ch": 2, "p": "P08", "type": "mcq", "num": "7b", "q": "Which mediator is not involved in increasing vascular permeability?", "opts": ["Histamine.", "Serotonin.", "Platelet activating factor.", "Insulin."], "ans": 3, "exp": "Insulin is a metabolic hormone, not an inflammatory mediator.", "ar": "الإنسولين هرمون وليس وسيطًا التهابيًا."}, {"id": "c2_m08b", "ch": 2, "p": "P08", "type": "mcq", "num": "8b", "q": "Firm adhesion of leukocytes to endothelium is mediated mainly by:", "opts": ["Selectins binding cytokines.", "Integrins (on leukocytes) binding immunoglobulin adhesion molecules.", "Histamine receptors.", "Complement receptors."], "ans": 1, "exp": "Selectins mediate rolling; integrins binding ICAM/VCAM mediate firm adhesion.", "ar": "الـ Selectins للدحرجة (rolling) والـ Integrins للالتصاق القوي (firm adhesion)."}, {"id": "c2_m09", "ch": 2, "p": "P08", "type": "mcq", "num": "9", "q": "Chemotaxis refers to:", "opts": ["Phagocytosis of bacteria.", "Leukocyte adhesion to endothelium.", "Directional migration along a chemical gradient.", "Release of lysosomal enzymes."], "ans": 2, "exp": "Chemotaxis is locomotion of leukocytes oriented along a chemical gradient.", "ar": "الـ Chemotaxis هو حركة كرات الدم البيضاء نحو التركيز الأعلى للمواد الكيميائية الجاذبة."}, {"id": "c2_m10", "ch": 2, "p": "P08", "type": "mcq", "num": "10", "q": "Which is not a chemoattractant?", "opts": ["C5a.", "Leukotriene B4.", "IL-1.", "Bacterial products."], "ans": 2, "exp": "IL-1 is a cytokine involved in fever/systemic effects (not a classic direct chemoattractant like C5a, LTB4, bacterial products).", "ar": "الـ IL-1 سايتوكين للحرارة وليس جاذبًا كيميائيًا مباشرًا مثل C5a وLTB4."}, {"id": "c2_m11", "ch": 2, "p": "P09", "type": "mcq", "num": "11", "q": "Opsonins enhance phagocytosis by:", "opts": ["Coating microbes to promote recognition by phagocytes.", "Killing bacteria directly.", "Increasing vascular permeability.", "Stimulating fever."], "ans": 0, "exp": "Opsonins (IgG, C3b) coat microbes so phagocytes recognize and engulf them easily.", "ar": "الـ Opsonins تغلف الميكروب لتسهل تعرف الخلايا البالعة عليه."}, {"id": "c2_m12", "ch": 2, "p": "P09", "type": "mcq", "num": "12", "q": "During phagocytosis, fusion of lysosomes with the phagosome forms a:", "opts": ["Residual body.", "Autophagosome.", "Phagolysosome.", "Endosome."], "ans": 2, "exp": "Phagosome + lysosome = phagolysosome (where killing and digestion occur).", "ar": "اندماج الليسوسوم مع الـ phagosome يكوّن الـ phagolysosome."}, {"id": "c2_m13", "ch": 2, "p": "P09", "type": "mcq", "num": "13", "q": "Which cell becomes predominant in later stages of acute inflammation?", "opts": ["Neutrophils.", "Eosinophils.", "Macrophages.", "Basophils."], "ans": 2, "exp": "Macrophages/monocytes replace neutrophils after 24–48 hours.", "ar": "الـ Macrophages تسود في المراحل المتأخرة من الالتهاب الحاد."}, {"id": "c2_m14", "ch": 2, "p": "P09", "type": "mcq", "num": "14", "q": "Which of the following is a cardinal sign of acute inflammation?", "opts": ["Fever.", "Tachycardia.", "Rubor (redness).", "Leukocytosis."], "ans": 2, "exp": "The 5 cardinal signs are rubor, calor, tumor, dolor, and loss of function.", "ar": "العلامات الخمس المميزة: الاحمرار، السخونة، التورم، الألم، وفقدان الوظيفة."}, {"id": "c2_m15", "ch": 2, "p": "P09", "type": "mcq", "num": "15", "q": "Pain in acute inflammation is primarily caused by:", "opts": ["Hypoxia and lactic acid.", "Stretch from edema + mediators (e.g., bradykinin, PGE2).", "Direct nerve destruction.", "Hyperglycemia."], "ans": 1, "exp": "Tissue stretch by edema and chemical mediators (bradykinin, PGE2) cause pain.", "ar": "الألم سببه الضغط من الوذمة (edema) مع وسطاء الألم مثل bradykinin وPGE2."}, {"id": "c2_m16", "ch": 2, "p": "P09", "type": "mcq", "num": "16", "q": "Which outcome is most likely if the injurious agent persists?", "opts": ["Resolution.", "Chronic inflammation.", "Regeneration.", "Metaplasia."], "ans": 1, "exp": "Persistence of the causative agent leads to chronic inflammation.", "ar": "استمرار المسبب يؤدي إلى التهاب مزمن (chronic inflammation)."}, {"id": "c2_m17", "ch": 2, "p": "P09", "type": "mcq", "num": "17", "q": "Fibrosis following acute inflammation is most likely when:", "opts": ["Inflammation is mild and short-lived.", "There is minimal exudate.", "Tissue cannot regenerate (e.g., heart).", "Neutrophils dominate early."], "ans": 2, "exp": "Substantial tissue destruction or permanent tissues (like myocardium) heal by fibrosis/scarring.", "ar": "يحدث التليف (fibrosis) عندما يكون النسيج غير قادر على التجدد مثل القلب."}, {"id": "c2_m18", "ch": 2, "p": "P09", "type": "mcq", "num": "18", "q": "Which mediator is produced from arachidonic acid metabolism and acts as a chemotactic agent?", "opts": ["Prostaglandin E2.", "Thromboxane A2.", "Leukotriene B4.", "Platelet-activating factor."], "ans": 2, "exp": "Leukotriene B4 (LTB4) is a potent chemotactic mediator from the lipoxygenase pathway.", "ar": "LTB4 ناتج من حمض الأراكيدونيك وهو جاذب كيميائي قوي للخلايا."}, {"id": "c2_m19", "ch": 2, "p": "P09", "type": "mcq", "num": "19", "q": "Lymphatic spread of infection from an inflamed site may lead to:", "opts": ["Septicemia.", "Lymphangitis and lymphadenitis.", "Thrombophlebitis.", "Granuloma formation."], "ans": 1, "exp": "Infection spreading through lymphatics causes inflammation of vessels (lymphangitis) and nodes (lymphadenitis).", "ar": "الانتشار الليمفاوي يسبب التهاب الأوعية والعقد الليمفاوية."}, {"id": "c2_m20", "ch": 2, "p": "P10", "type": "mcq", "num": "20", "q": "What is the protein content of inflammatory exudate?", "opts": ["0.1–0.5 g/dL.", "1–2 g/dL.", "4–8 g/dL.", "0.10 g/dL."], "ans": 2, "exp": "Exudate has high protein (4–8 g/dL) and high specific gravity (>1.018).", "ar": "الـ exudate غني بالبروتين (4–8 g/dL) وكثافته النوعية > 1.018."}, {"id": "c2_m21", "ch": 2, "p": "P10", "type": "mcq", "num": "21", "q": "Which cell predominates in the first 24–48 hours of acute inflammation?", "opts": ["Macrophage.", "Lymphocyte.", "Polymorphonuclear leukocyte (PNL).", "Plasma cell."], "ans": 2, "exp": "PMNs/neutrophils are the first responders in acute inflammation.", "ar": "الخلايا متعددة الأنوية (PNL / Neutrophils) تسود في أول 24–48 ساعة."}, {"id": "c2_m22", "ch": 2, "p": "P10", "type": "mcq", "num": "22", "q": "Dead neutrophils in pus are also called:", "opts": ["Pus cells.", "Epithelioid cells.", "Foam cells.", "Langhans' cells."], "ans": 0, "exp": "Pus cells are dead/dying polymorphonuclear leukocytes (neutrophils).", "ar": "النيوتروفيلز الميتة في الصديد تُسمى pus cells."}, {"id": "c2_m23", "ch": 2, "p": "P10", "type": "mcq", "num": "23", "q": "Opsonization enhances:", "opts": ["Vasodilation.", "Phagocytosis.", "Fibrosis.", "Chemotaxis only."], "ans": 1, "exp": "Opsonization coats microbes to facilitate phagocytosis.", "ar": "الـ Opsonization تسرّع وتسهّل عملية البلعمة (phagocytosis)."}, {"id": "c2_m24", "ch": 2, "p": "P10", "type": "mcq", "num": "24", "q": "Which organism is most commonly associated with abscess formation?", "opts": ["Streptococcus pyogenes.", "Escherichia coli.", "Staphylococcus aureus.", "Pseudomonas aeruginosa."], "ans": 2, "exp": "Staphylococcus aureus produces coagulase, localizing infection to form an abscess.", "ar": "بكتيريا Staphylococcus aureus هي الأشهر في تكوين الخراج (abscess)."}, {"id": "c2_m25", "ch": 2, "p": "P10", "type": "mcq", "num": "25", "q": "The outer layer of an abscess is called the:", "opts": ["Necrotic core.", "Pyogenic membrane.", "Granulation tissue.", "Pseudomembrane."], "ans": 1, "exp": "The abscess cavity is lined/surrounded by the pyogenic membrane.", "ar": "الطبقة الخارجية المحيطة بالخراج تسمى pyogenic membrane."}, {"id": "c2_m26", "ch": 2, "p": "P10", "type": "mcq", "num": "26", "q": "A carbuncle differs from a furuncle in that it involves:", "opts": ["Only one hair follicle.", "Underlying bone.", "Multiple communicating suppurative foci.", "Only mucous membranes."], "ans": 2, "exp": "A furuncle involves one hair follicle; a carbuncle involves multiple communicating abscesses.", "ar": "الـ carbuncle عبارة عن عدة بؤر صديدية متصلة ببعضها تحت الجلد."}, {"id": "c2_m27", "ch": 2, "p": "P10", "type": "mcq", "num": "27", "q": "Which type of inflammation shows prominent eosinophils?", "opts": ["Suppurative.", "Fibrinous.", "Allergic.", "Haemorrhagic."], "ans": 2, "exp": "Eosinophils are prominent in allergic inflammation and parasitic infections.", "ar": "الـ eosinophils تظهر بوضوح في التهابات الحساسية والديدان."}, {"id": "c2_m28", "ch": 2, "p": "P10", "type": "mcq", "num": "28", "q": "Chronic inflammation is characterized by all except:", "opts": ["Plasma cells and lymphocytes.", "Fibrosis.", "Macrophage infiltration.", "Dominance of neutrophils."], "ans": 3, "exp": "Neutrophil dominance is a hallmark of acute, not chronic, inflammation.", "ar": "سيادة النيوتروفيلز صفة للالتهاب الحاد وليس المزمن."}, {"id": "c2_m29", "ch": 2, "p": "P10", "type": "mcq", "num": "29", "q": "Which cell is the main effector in chronic inflammation?", "opts": ["Neutrophil.", "Eosinophil.", "Macrophage.", "Basophil."], "ans": 2, "exp": "Macrophages are the central effector cells of chronic inflammation.", "ar": "الـ Macrophage هي الخلية الرئيسية في الالتهاب المزمن."}, {"id": "c2_m30", "ch": 2, "p": "P11", "type": "mcq", "num": "30", "q": "A sinus is:", "opts": ["A tract connecting two epithelial surfaces.", "A blind tract from a cavity to a surface.", "A collection of pus in a cavity.", "A chronic ulcer."], "ans": 1, "exp": "Sinus = blind-ended tract; Fistula = connects two epithelial surfaces.", "ar": "الـ Sinus مسار مسدود من جهة واحدة، أما الـ Fistula فيربط بين سطحين."}, {"id": "c2_m31", "ch": 2, "p": "P11", "type": "mcq", "num": "31", "q": "Chronic inflammation can result from all except:", "opts": ["Starting de novo (e.g., TB).", "Following acute inflammation.", "Immediate hypersensitivity (Type I).", "Recurrent attacks of acute inflammation."], "ans": 2, "exp": "Type I hypersensitivity is an immediate allergic reaction, not a classic cause of chronic inflammation.", "ar": "الحساسية الفورية من النوع الأول (Type I) ليست سببًا مباشرًا للالتهاب المزمن."}, {"id": "c2_m32", "ch": 2, "p": "P11", "type": "mcq", "num": "32", "q": "Which systemic effect is most characteristic of chronic inflammation?", "opts": ["Leukemoid reaction.", "Elevated ESR.", "Thrombocytopenia.", "Hyperglycemia."], "ans": 1, "exp": "Elevated ESR (erythrocyte sedimentation rate) is a classic systemic marker of chronic inflammation.", "ar": "ارتفاع سرعة الترسيب (ESR) علامة جهازية مميزة للالتهاب المزمن."}, {"id": "c2_t01", "ch": 2, "p": "P11", "type": "tf", "num": "T1", "q": "Inflammation is defined as microbial invasion of the body.", "opts": ["True", "False"], "ans": 1, "exp": "False — microbial invasion defines infection.", "ar": "خطأ — غزو الميكروبات تعريف العدوى (infection)."}, {"id": "c2_t02", "ch": 2, "p": "P11", "type": "tf", "num": "T2", "q": "Pneumonia follows the '-itis' naming rule.", "opts": ["True", "False"], "ans": 1, "exp": "False — pneumonia is an exception to the '-itis' rule.", "ar": "خطأ — Pneumonia استثناء من قاعدة '-itis'."}, {"id": "c2_t03", "ch": 2, "p": "P11", "type": "tf", "num": "T3", "q": "Neutrophils are the predominant cells in the first 24–48 hours of acute inflammation.", "opts": ["True", "False"], "ans": 0, "exp": "True — neutrophils predominate early in acute inflammation.", "ar": "صح."}, {"id": "c2_t04", "ch": 2, "p": "P11", "type": "tf", "num": "T4", "q": "Vasodilatation is responsible for redness (rubor) and warmth (calor).", "opts": ["True", "False"], "ans": 0, "exp": "True — increased blood flow causes both signs.", "ar": "صح."}, {"id": "c2_t05", "ch": 2, "p": "P11", "type": "tf", "num": "T5", "q": "Increased vascular permeability is most commonly caused by direct endothelial injury.", "opts": ["True", "False"], "ans": 1, "exp": "False — contraction of endothelial cells is the most common mechanism.", "ar": "خطأ — الأشهر هو انكماش الخلايا المبطنة للأوعية."}, {"id": "c2_t06", "ch": 2, "p": "P11", "type": "tf", "num": "T6", "q": "Chemotaxis is the process of phagosome-lysosome fusion.", "opts": ["True", "False"], "ans": 1, "exp": "False — chemotaxis is directed migration along a chemical gradient.", "ar": "خطأ — الـ chemotaxis هو الهجرة الموجهة نحو المواد الكيميائية."}, {"id": "c2_t07", "ch": 2, "p": "P11", "type": "tf", "num": "T7", "q": "Opsonins (e.g., IgG, C3b) enhance phagocytosis by coating microbes.", "opts": ["True", "False"], "ans": 0, "exp": "True.", "ar": "صح."}, {"id": "c2_t08", "ch": 2, "p": "P11", "type": "tf", "num": "T8", "q": "The structure formed by fusion of lysosome and phagosome is called a phagolysosome.", "opts": ["True", "False"], "ans": 0, "exp": "True.", "ar": "صح."}, {"id": "c2_t09", "ch": 2, "p": "P11", "type": "tf", "num": "T9", "q": "Pain in inflammation is primarily due to stretch from edema and mediators like bradykinin and PGE2.", "opts": ["True", "False"], "ans": 0, "exp": "True.", "ar": "صح."}, {"id": "c2_t10", "ch": 2, "p": "P11", "type": "tf", "num": "T10", "q": "Decreased ESR is a typical systemic marker of acute inflammation.", "opts": ["True", "False"], "ans": 1, "exp": "False — ESR typically increases in inflammation.", "ar": "خطأ — سرعة الترسيب ESR ترتفع في الالتهاب."}, {"id": "c2_t11", "ch": 2, "p": "P11", "type": "tf", "num": "T11", "q": "If the injurious agent persists, the most likely outcome is chronic inflammation.", "opts": ["True", "False"], "ans": 0, "exp": "True.", "ar": "صح."}, {"id": "c2_t12", "ch": 2, "p": "P11", "type": "tf", "num": "T12", "q": "Fibrosis after acute inflammation is most likely in tissues with high regenerative capacity (e.g., epidermis, liver).", "opts": ["True", "False"], "ans": 1, "exp": "False — fibrosis happens in tissues with poor/absent regenerative capacity.", "ar": "خطأ — التليف يحدث في الأنسجة ضعيفة أو عديمة التجدد."}, {"id": "c2_t13", "ch": 2, "p": "P11", "type": "tf", "num": "T13", "q": "Leukotriene B4 is a chemotactic mediator derived from arachidonic acid.", "opts": ["True", "False"], "ans": 0, "exp": "True.", "ar": "صح."}, {"id": "c2_t14", "ch": 2, "p": "P11", "type": "tf", "num": "T14", "q": "Lymphatic spread of infection commonly causes lymphangitis and lymphadenitis.", "opts": ["True", "False"], "ans": 0, "exp": "True.", "ar": "صح."}, {"id": "c2_t15", "ch": 2, "p": "P11", "type": "tf", "num": "T15", "q": "Inflammatory exudate has a protein content of 4–8 g/dL and specific gravity > 1.018.", "opts": ["True", "False"], "ans": 0, "exp": "True.", "ar": "صح."}, {"id": "c3_m01", "ch": 3, "p": "P13", "type": "mcq", "num": "1", "q": "Healing is best defined as:", "opts": ["Complete replacement of tissue with identical functional units.", "The body's response to injury to restore structure and function.", "Formation of a permanent scar only.", "Acute inflammation without tissue replacement."], "ans": 1, "exp": "Healing encompasses both regeneration and repair (fibrosis) to restore tissue structure and function.", "ar": "الالتئام (healing) يشمل التجدد والإصلاح لاستعادة التركيب والوظيفة."}, {"id": "c3_m02", "ch": 3, "p": "P13", "type": "mcq", "num": "2", "q": "Replacement of lost tissue by the same type of cells is called:", "opts": ["Fibrosis.", "Organization.", "Scarring.", "Regeneration."], "ans": 3, "exp": "Regeneration replaces lost tissue with identical parenchymal cells.", "ar": "التجدد (Regeneration) يعني تعويض الخلايا المفقودة بنفس نوع الخلايا."}, {"id": "c3_m03", "ch": 3, "p": "P13", "type": "mcq", "num": "3", "q": "Which of the following is an example of repair (not regeneration)?", "opts": ["Liver regrowth after partial hepatectomy.", "Epidermal healing after a superficial abrasion.", "Scar formation after myocardial infarction.", "Regrowth of intestinal mucosa after transient ischemia."], "ans": 2, "exp": "Cardiac muscle is permanent, so MI heals by fibrous scar (repair).", "ar": "تكون ندبة بعد جلطة القلب مثال على الإصلاح (repair) وليس التجدد."}, {"id": "c3_m04", "ch": 3, "p": "P13", "type": "mcq", "num": "4", "q": "Cells that continuously divide throughout life (e.g., epidermis, GI epithelium) are classified as:", "opts": ["Labile cells.", "Stable cells.", "Permanent cells.", "Quiescent cells."], "ans": 0, "exp": "Labile cells continuously replicate throughout life.", "ar": "الخلايا سريعة الانقسام المستمر (skin, GI) اسمها labile cells."}, {"id": "c3_m05", "ch": 3, "p": "P13", "type": "mcq", "num": "5", "q": "Hepatocytes are best classified as:", "opts": ["Labile cells.", "Stable cells.", "Permanent cells.", "Terminally differentiated cells."], "ans": 1, "exp": "Stable cells have low baseline division but proliferate rapidly when stimulated (e.g., liver).", "ar": "خلايا الكبد stable cells (هادئة لكنها تنقسم عند التحفيز)."}, {"id": "c3_m06", "ch": 3, "p": "P13", "type": "mcq", "num": "6", "q": "Which cell type cannot regenerate after postnatal injury?", "opts": ["Bronchial epithelial cells.", "Renal tubular epithelial cells.", "Cardiac myocytes.", "Endothelial cells."], "ans": 2, "exp": "Cardiac myocytes (and neurons) are permanent cells.", "ar": "خلايا عضلة القلب دائمة ولا تتجدد بعد الإصابة."}, {"id": "c3_m07", "ch": 3, "p": "P13", "type": "mcq", "num": "7", "q": "The early collagen deposited in granulation tissue is primarily:", "opts": ["Type I.", "Type II.", "Type III.", "Type IV."], "ans": 2, "exp": "Type III (reticular/soft) collagen is laid down early, then replaced by strong Type I collagen.", "ar": "الكولاجين المبكر في الـ granulation tissue هو Type III ثم يستبدل بـ Type I."}, {"id": "c3_m08", "ch": 3, "p": "P14", "type": "mcq", "num": "8", "q": "Granulation tissue appears pink and granular and bleeds easily because it contains:", "opts": ["Newly formed fragile capillaries.", "Necrotic debris.", "Dense hyaline deposits.", "Neutrophil microabscesses."], "ans": 0, "exp": "Angiogenesis creates fragile new capillaries giving a pink, granular, easily bleeding appearance.", "ar": "النسيج الحبيبي وردي وسهل النزف بسبب الشعيرات الدموية الجديدة الهشة."}, {"id": "c3_m09", "ch": 3, "p": "P14", "type": "mcq", "num": "9", "q": "Healing by primary intention occurs in:", "opts": ["Large abscess cavities.", "Unstitched traumatic lacerations.", "Diabetic foot ulcers.", "Clean surgical incisions with approximated edges."], "ans": 3, "exp": "Primary intention requires clean, uninfected, approximated (sutured) wound edges.", "ar": "الالتئام الأولي (primary intention) يحدث في الجروح الجراحية النظيفة المخيطة."}, {"id": "c3_m10", "ch": 3, "p": "P14", "type": "mcq", "num": "10", "q": "A key feature of healing by secondary intention is:", "opts": ["Minimal granulation tissue.", "Absence of wound contraction.", "Epithelialization from wound edges only.", "Wound contraction to reduce defect size."], "ans": 3, "exp": "Secondary intention involves abundant granulation tissue and prominent wound contraction by myofibroblasts.", "ar": "انكماش الجرح (wound contraction) سمة أساسية للالتئام الثانوي."}, {"id": "c3_m11", "ch": 3, "p": "P14", "type": "mcq", "num": "11", "q": "Which of the following is more abundant in secondary vs. primary intention?", "opts": ["Neutrophils.", "Epidermal appendages in the final scar.", "Granulation tissue.", "Tensile strength at 1 week."], "ans": 2, "exp": "Secondary intention fills a large tissue gap with much more granulation tissue.", "ar": "النسيج الحبيبي أكثر بكثير في الالتئام الثانوي."}, {"id": "c3_m12", "ch": 3, "p": "P14", "type": "mcq", "num": "12", "q": "The final scar in primary intention is typically:", "opts": ["Wide and irregular.", "Pale, thin, linear, and avascular.", "Rich in hair follicles and sweat glands.", "Painful and raised (keloid)."], "ans": 1, "exp": "Primary intention yields a clean, pale, thin, linear scar.", "ar": "الندبة النهائية للالتئام الأولي رفيعة وخطية وشاحبة."}, {"id": "c3_m13", "ch": 3, "p": "P14", "type": "mcq", "num": "13", "q": "The most important local factor delaying wound healing is:", "opts": ["Vitamin C deficiency.", "Old age.", "Infection.", "Corticosteroid use."], "ans": 2, "exp": "Infection is the single most important local cause of delayed healing.", "ar": "العدوى (Infection) أهم سبب موضعي يأخر التئام الجروح."}, {"id": "c3_m14", "ch": 3, "p": "P14", "type": "mcq", "num": "14", "q": "Which general condition delays healing due to microangiopathy and infection risk?", "opts": ["Diabetes mellitus.", "Hypertension.", "Hyperthyroidism.", "Iron overload."], "ans": 0, "exp": "Diabetes mellitus causes microangiopathy, impaired leukocyte function, and high infection risk.", "ar": "مرض السكري يأخر الالتئام بسبب اعتلال الأوعية الدقيقة وزيادة العدوى."}, {"id": "c3_m15", "ch": 3, "p": "P14", "type": "mcq", "num": "15", "q": "Which nutrient deficiency impairs collagen synthesis and wound strength?", "opts": ["Vitamin A.", "Vitamin B12.", "Vitamin C.", "Vitamin D."], "ans": 2, "exp": "Vitamin C is an essential cofactor for hydroxylation/synthesis of collagen.", "ar": "نقص فيتامين C يضعف تصنيع الكولاجين وقوة الجرح."}, {"id": "c3_m16", "ch": 3, "p": "P14", "type": "mcq", "num": "16", "q": "A keloid differs from a hypertrophic scar in that it:", "opts": ["Remains within the boundaries of the original wound.", "Regresses spontaneously.", "Extends beyond the original wound margins.", "Contains abundant elastic fibers."], "ans": 2, "exp": "Keloid grows beyond the original wound borders and does not regress spontaneously.", "ar": "الـ Keloid يمتد خارج حدود الجرح الأصلي بعكس الـ hypertrophic scar."}, {"id": "c3_m17", "ch": 3, "p": "P14", "type": "mcq", "num": "17", "q": "Contracture results from:", "opts": ["Infection in the scar.", "Exaggerated wound contraction.", "Failure of angiogenesis.", "Persistent epithelial cysts."], "ans": 1, "exp": "Contracture is deformity/limitation of movement caused by excessive wound contraction.", "ar": "الـ Contracture ينتج عن انكماش مفرط في الجرح (مهم جدًا للعلاج الطبيعي!)."}, {"id": "c3_m18", "ch": 3, "p": "P15", "type": "mcq", "num": "18", "q": "Exuberant granulation tissue is:", "opts": ["A sign of perfect healing.", "Necrotic tissue in chronic ulcers.", "Mature avascular scar.", "Granulation tissue that protrudes above skin level."], "ans": 3, "exp": "Also called 'proud flesh', it rises above skin level and blocks re-epithelialization.", "ar": "النسيج الحبيبي المفرط يبرز فوق مستوى الجلد ويمنع تغطيته بالبشرة."}, {"id": "c3_m19", "ch": 3, "p": "P15", "type": "mcq", "num": "19", "q": "The first event after a bone fracture is:", "opts": ["Formation of bony callus.", "Hematoma formation.", "Woven bone deposition.", "Remodeling."], "ans": 1, "exp": "Fracture healing sequence: Hematoma → Soft callus → Bony callus → Remodeling.", "ar": "أول خطوة بعد كسر العظم هي تكون ورم دموي (hematoma)."}, {"id": "c3_m20", "ch": 3, "p": "P15", "type": "mcq", "num": "20", "q": "Which cell is responsible for removing necrotic bone fragments during fracture healing?", "opts": ["Osteoblasts.", "Chondroblasts.", "Fibroblasts.", "Osteoclasts."], "ans": 3, "exp": "Osteoclasts resorb necrotic bone and remodel callus; osteoblasts form new bone.", "ar": "الـ Osteoclasts هي المسؤولة عن إزالة وامتصاص العظم الميت."}, {"id": "c3_m21", "ch": 3, "p": "P15", "type": "mcq", "num": "21", "q": "VEGF (vascular endothelial growth factor) primarily stimulates:", "opts": ["Fibroblast proliferation.", "Collagen synthesis.", "Endothelial cell proliferation and angiogenesis.", "Keratinocyte migration."], "ans": 2, "exp": "VEGF drives endothelial proliferation and new blood vessel formation (angiogenesis).", "ar": "VEGF يحفز تكوين الأوعية الدموية الجديدة (angiogenesis)."}, {"id": "c3_m22", "ch": 3, "p": "P15", "type": "mcq", "num": "22", "q": "PDGF (platelet-derived growth factor) is mainly involved in:", "opts": ["Epithelial regeneration.", "Fibroblast migration and proliferation.", "Osteoclast activation.", "Neutrophil apoptosis."], "ans": 1, "exp": "PDGF stimulates fibroblast migration and proliferation.", "ar": "PDGF يحفز هجرة وتكاثر خلايا الـ fibroblasts."}, {"id": "c3_t01", "ch": 3, "p": "P15", "type": "tf", "num": "T1", "q": "Healing is best defined as the formation of a permanent scar only.", "opts": ["True", "False"], "ans": 1, "exp": "False — healing includes both regeneration and repair (scar).", "ar": "خطأ — يشمل التجدد والإصلاح معًا."}, {"id": "c3_t02", "ch": 3, "p": "P15", "type": "tf", "num": "T2", "q": "Regeneration refers to replacement of lost tissue by the same type of cells.", "opts": ["True", "False"], "ans": 0, "exp": "True.", "ar": "صح."}, {"id": "c3_t03", "ch": 3, "p": "P15", "type": "tf", "num": "T3", "q": "Scar formation after myocardial infarction is an example of regeneration.", "opts": ["True", "False"], "ans": 1, "exp": "False — it is repair by fibrosis.", "ar": "خطأ — مثال على الإصلاح بالتليف (repair)."}, {"id": "c3_t04", "ch": 3, "p": "P15", "type": "tf", "num": "T4", "q": "Hepatocytes are labile cells.", "opts": ["True", "False"], "ans": 1, "exp": "False — hepatocytes are stable cells.", "ar": "خطأ — خلايا الكبد stable cells."}, {"id": "c3_t05", "ch": 3, "p": "P15", "type": "tf", "num": "T5", "q": "Cardiac myocytes can regenerate after postnatal injury.", "opts": ["True", "False"], "ans": 1, "exp": "False — they are permanent cells with negligible regenerative capacity.", "ar": "خطأ."}, {"id": "c3_t06", "ch": 3, "p": "P15", "type": "tf", "num": "T6", "q": "Early granulation tissue contains dense collagen bundles.", "opts": ["True", "False"], "ans": 1, "exp": "False — it contains loose matrix and fine Type III collagen.", "ar": "خطأ — يحتوي كولاجين Type III الرفيع."}, {"id": "c3_t07", "ch": 3, "p": "P15", "type": "tf", "num": "T7", "q": "Wound contraction is a hallmark of healing by secondary intention.", "opts": ["True", "False"], "ans": 0, "exp": "True.", "ar": "صح."}, {"id": "c3_t08", "ch": 3, "p": "P15", "type": "tf", "num": "T8", "q": "Infection is the most important local factor delaying wound healing.", "opts": ["True", "False"], "ans": 0, "exp": "True.", "ar": "صح."}, {"id": "c3_t09", "ch": 3, "p": "P15", "type": "tf", "num": "T9", "q": "Vitamin C deficiency delays wound healing.", "opts": ["True", "False"], "ans": 0, "exp": "True — impairs collagen synthesis.", "ar": "صح."}, {"id": "c3_t10", "ch": 3, "p": "P15", "type": "tf", "num": "T10", "q": "A keloid remains strictly within the original wound boundaries.", "opts": ["True", "False"], "ans": 1, "exp": "False — keloids extend beyond original wound margins.", "ar": "خطأ — يمتد خارج حدود الجرح."}, {"id": "c3_t11", "ch": 3, "p": "P15", "type": "tf", "num": "T11", "q": "Contracture results from exaggerated wound contraction.", "opts": ["True", "False"], "ans": 0, "exp": "True.", "ar": "صح."}, {"id": "c3_t12", "ch": 3, "p": "P15", "type": "tf", "num": "T12", "q": "Hematoma formation is the first event in fracture healing.", "opts": ["True", "False"], "ans": 0, "exp": "True.", "ar": "صح."}, {"id": "c3_t13", "ch": 3, "p": "P15", "type": "tf", "num": "T13", "q": "Osteoblasts are responsible for resorbing necrotic bone fragments.", "opts": ["True", "False"], "ans": 1, "exp": "False — osteoclasts resorb bone; osteoblasts build bone.", "ar": "خطأ — الـ osteoclasts هي التي تمتص العظم الميت."}, {"id": "c3_t14", "ch": 3, "p": "P15", "type": "tf", "num": "T14", "q": "PDGF primarily stimulates endothelial cell proliferation.", "opts": ["True", "False"], "ans": 1, "exp": "False — PDGF stimulates fibroblasts; VEGF stimulates endothelial cells.", "ar": "خطأ — VEGF للأوعية الدموية، وPDGF للـ fibroblasts."}, {"id": "c4_m01", "ch": 4, "p": "P17", "type": "mcq", "num": "1", "q": "Which of the following factors would promote the development of edema?", "opts": ["Elevated venous pressure.", "Dehydration.", "Arterial occlusion.", "Enhanced lymph node phagocytosis."], "ans": 0, "exp": "Elevated venous pressure raises capillary hydrostatic pressure, pushing fluid out into tissues.", "ar": "ارتفاع ضغط الوريد يرفع الضغط الهيدروستاتيكي فيخرج السوائل للأنسجة."}, {"id": "c4_m02", "ch": 4, "p": "P17", "type": "mcq", "num": "2", "q": "Reduced plasma oncotic pressure is the predominant mechanism of edema in which condition?", "opts": ["Congestive heart failure.", "Deep vein thrombosis of the leg.", "Lymphedema post-mastectomy.", "Nephrotic syndrome."], "ans": 3, "exp": "Proteinuria/hypoalbuminemia in nephrotic syndrome lowers plasma oncotic pressure.", "ar": "المتلازمة الكلوية (nephrotic syndrome) تسبب فقدان الألبيومين فينخفض الضغط الأسموزي البروتيني."}, {"id": "c4_m03", "ch": 4, "p": "P17", "type": "mcq", "num": "3", "q": "A patient with acute myocardial infarction develops reduced ejection fraction (30%) and progressive systemic/pulmonary edema. What is the primary hemodynamic mechanism?", "opts": ["Lymphatic obstruction.", "Decreased plasma osmotic pressure.", "Reduced venous pressure.", "Increased capillary hydrostatic pressure."], "ans": 3, "exp": "Heart failure causes venous backup and increased capillary hydrostatic pressure.", "ar": "فشل عضلة القلب يرفع الضغط الهيدروستاتيكي داخل الشعيرات الدموية."}, {"id": "c4_m06", "ch": 4, "p": "P17", "type": "mcq", "num": "6", "q": "Which of the following does not typically cause lymphatic obstruction?", "opts": ["Neoplastic infiltration.", "Post-radiation fibrosis.", "Nutritional deficiency.", "Surgical disruption."], "ans": 2, "exp": "Nutritional deficiency causes hypoalbuminemia, not lymphatic obstruction.", "ar": "سوء التغذية يسبب نقص البروتين وليس انسدادًا ليمفاويًا."}, {"id": "c4_m07", "ch": 4, "p": "P17", "type": "mcq", "num": "7", "q": "Transudative edema may result from all of the following EXCEPT:", "opts": ["Increased intravascular hydrostatic pressure.", "Increased intravascular oncotic pressure.", "Lymphatic obstruction.", "Renal sodium and water retention."], "ans": 1, "exp": "Decreased (not increased) oncotic pressure causes edema.", "ar": "انخفاض الضغط الأسموزي (وليس ارتفاعه) هو الذي يسبب الـ edema."}, {"id": "c4_m08", "ch": 4, "p": "P17", "type": "mcq", "num": "8", "q": "What is the term for severe, generalized edema affecting multiple body cavities and tissues?", "opts": ["Anasarca.", "Localized edema.", "Inflammatory exudate.", "Pus formation."], "ans": 0, "exp": "Anasarca = severe generalized subcutaneous and body-cavity edema.", "ar": "الـ Anasarca هي الوذمة الشاملة الشديدة في الجسم كله."}, {"id": "c4_m09", "ch": 4, "p": "P18", "type": "mcq", "num": "9", "q": "Petechiae are best defined as:", "opts": ["Subcutaneous hemorrhages 1–2 cm in diameter.", "Edema associated with heart failure.", "Pinpoint skin hemorrhages measuring 1–2 mm.", "Hemorrhage into the pleural cavity."], "ans": 2, "exp": "Petechiae = 1–2 mm; Purpura ≥ 3 mm; Ecchymoses > 1–2 cm.", "ar": "Petechiae نقط نزفية دقيقة بحجم 1–2 مم."}, {"id": "c4_m10", "ch": 4, "p": "P18", "type": "mcq", "num": "10", "q": "The extravasation of blood into tissues, resulting in a localized swelling, is termed:", "opts": ["Hemothorax.", "Hemoperitoneum.", "Hemopericardium.", "Hematoma."], "ans": 3, "exp": "A hematoma is a localized collection of blood within tissue.", "ar": "تجمع الدم الموضعي داخل الأنسجة يسمى Hematoma."}, {"id": "c4_m11", "ch": 4, "p": "P18", "type": "mcq", "num": "11", "q": "The formation of a solid mass from blood constituents within the vascular system during life is called:", "opts": ["Clotting.", "Thrombosis.", "Embolism.", "Infarction."], "ans": 1, "exp": "Thrombosis occurs intravascularly during life (unlike postmortem clots).", "ar": "الـ Thrombosis تكون جلطة دموية داخل الأوعية أثناء الحياة."}, {"id": "c4_m12", "ch": 4, "p": "P18", "type": "mcq", "num": "12", "q": "Which of the following factors predispose to thrombus formation?", "opts": ["Endothelial injury.", "Blood stasis.", "Turbulent blood flow.", "All of the above."], "ans": 3, "exp": "Virchow's triad: endothelial injury, abnormal blood flow (stasis/turbulence), and hypercoagulability.", "ar": "ثلثية فيرشوف (Virchow's triad) تشمل إصابة البطانة وبطء/اضطراب الدم وزيادة التجلط."}, {"id": "c4_m13", "ch": 4, "p": "P18", "type": "mcq", "num": "13", "q": "What is the most frequent and significant initiating event in thrombogenesis?", "opts": ["Altered blood flow.", "Hypercoagulable state.", "Endothelial damage.", "Fatty streak formation."], "ans": 2, "exp": "Endothelial injury alone is sufficient to initiate thrombosis.", "ar": "إصابة بطانة الوعاء الدموي (endothelial damage) أهم عامل مبدئ للجلطة."}, {"id": "c4_m14", "ch": 4, "p": "P18", "type": "mcq", "num": "14", "q": "What is the most common anatomical site for thrombus formation in the human body?", "opts": ["Arteries.", "Veins.", "Capillaries.", "Cardiac chambers."], "ans": 1, "exp": "Veins (especially lower-limb deep veins) are the most common site due to stasis.", "ar": "الأوردة (وخاصة أوردة الساق) هي المكان الأشهر لتكون الجلطات."}, {"id": "c4_m15", "ch": 4, "p": "P18", "type": "mcq", "num": "15", "q": "Lines of Zahn are a histological feature characteristic of:", "opts": ["Pulmonary congestion.", "Postmortem clots.", "Arterial thrombi.", "Amniotic fluid embolism."], "ans": 2, "exp": "Lines of Zahn (alternating pale platelet/fibrin and dark RBC layers) indicate antemortem arterial/flowing-blood thrombi.", "ar": "Lines of Zahn مميزة للجلطات المتكونة أثناء الحياة في الدم المتحرك."}, {"id": "c4_m16", "ch": 4, "p": "P18", "type": "mcq", "num": "16", "q": "The transport of an insoluble material through the bloodstream, with subsequent lodgment in a distant vessel, is defined as:", "opts": ["Ischemia.", "Infarction.", "Embolism.", "Necrosis."], "ans": 2, "exp": "Definition of embolism (the traveling mass is an embolus).", "ar": "الـ Embolism هو انتقال كتلة غير ذائبة بالدم وانسداد وعاء بعيد."}, {"id": "c4_m17", "ch": 4, "p": "P19", "type": "mcq", "num": "17", "q": "What is the most common source of thromboemboli that cause pulmonary embolism?", "opts": ["Left ventricular mural thrombus.", "Deep veins of the lower extremities.", "Right ventricular thrombus.", "Mesenteric veins."], "ans": 1, "exp": "~95% of pulmonary emboli originate from DVT in the deep leg veins.", "ar": "المصدر الأشهر لجلطة الرئة هو جلطة الأوردة العميقة بالساق (DVT)."}, {"id": "c4_m18", "ch": 4, "p": "P19", "type": "mcq", "num": "18", "q": "Venous thromboemboli most frequently lodge in which organ system?", "opts": ["Intestines.", "Lungs.", "Kidneys.", "Heart."], "ans": 1, "exp": "Venous blood drains to the right heart and then directly to the pulmonary arteries.", "ar": "الجلطات الوريدية تنتهي غالبًا في الرئتين (pulmonary embolism)."}, {"id": "c4_m19", "ch": 4, "p": "P19", "type": "mcq", "num": "19", "q": "A 25-year-old woman develops sudden dyspnea, cyanosis, and hypotension during uncomplicated vaginal delivery. Which embolic event is most likely?", "opts": ["Thromboembolism.", "Amniotic fluid embolism.", "Fat embolism.", "Air/gas embolism."], "ans": 1, "exp": "Acute respiratory distress and shock during/shortly after delivery = amniotic fluid embolism.", "ar": "ضيق تنفس مفاجئ وصدمة أثناء الولادة يشيران إلى amniotic fluid embolism."}, {"id": "c4_m20", "ch": 4, "p": "P19", "type": "mcq", "num": "20", "q": "A 21-year-old with multiple long-bone fractures develops acute respiratory distress 48 hours post-operatively. What is the most probable diagnosis?", "opts": ["Hemothorax.", "Pulmonary thrombosis.", "Fat embolism.", "Pulmonary infarction."], "ans": 2, "exp": "Long-bone fractures release marrow fat globules into veins → fat embolism syndrome (1–3 days later).", "ar": "كسور العظام الطويلة تسبب fat embolism بعد 1–3 أيام."}, {"id": "c4_m21", "ch": 4, "p": "P19", "type": "mcq", "num": "21", "q": "Which type of embolism is classically associated with fractures of long bones?", "opts": ["Thromboembolism.", "Air embolism.", "Fat embolism.", "Amniotic fluid embolism."], "ans": 2, "exp": "Classic association: long-bone fractures → fat embolism.", "ar": "الـ fat embolism مرتبط كلاسيكيًا بكسور العظام الطويلة."}, {"id": "c4_m22", "ch": 4, "p": "P19", "type": "mcq", "num": "22", "q": "A scuba diver ascends rapidly from 50 meters and later develops severe myalgia and arthralgia. What is the most likely mechanism?", "opts": ["Increased hydrostatic pressure.", "Nitrogen gas emboli (decompression sickness).", "Venous thrombosis.", "Systemic vasodilation."], "ans": 1, "exp": "Rapid decompression causes dissolved nitrogen to form gas bubbles in blood/tissues.", "ar": "الصعود السريع للغواص يسبب تكون فقاعات نيتروجين (decompression sickness)."}, {"id": "c4_m23", "ch": 4, "p": "P19", "type": "mcq", "num": "23", "q": "Caisson disease is caused by which type of embolism?", "opts": ["Amniotic fluid.", "Hypercoagulability.", "Air or gas.", "Tumor fragments."], "ans": 2, "exp": "Caisson disease (the bends) is a form of gas/nitrogen embolism.", "ar": "مرض الغواصين (Caisson disease) ناتج عن انسداد غازي (air/gas embolism)."}, {"id": "c4_m24", "ch": 4, "p": "P19", "type": "mcq", "num": "24", "q": "Pale (anemic) infarcts are typically seen in all of the following organs EXCEPT:", "opts": ["Lung.", "Heart.", "Kidney.", "Spleen."], "ans": 0, "exp": "Lung has dual blood supply and loose tissue, so it forms red (hemorrhagic) infarcts.", "ar": "الرئة تكون احتشاءً أحمر (red infarct) وليس شاحبًا لأن لها مصدرين للدم."}, {"id": "c4_m25", "ch": 4, "p": "P19", "type": "mcq", "num": "25", "q": "White (pale) infarcts most commonly occur in which organ?", "opts": ["Liver.", "Lung.", "Intestine.", "Heart."], "ans": 3, "exp": "Solid organs with end-arterial circulation (heart, kidney, spleen) get pale/white infarcts.", "ar": "القلب والكلى والطحال أعضاء صلبة فبتعمل pale/white infarct."}, {"id": "c4_m26", "ch": 4, "p": "P20", "type": "mcq", "num": "26", "q": "Which organ may exhibit either pale or red (hemorrhagic) infarcts depending on vascular architecture?", "opts": ["Lung.", "Kidney.", "Brain.", "Spleen."], "ans": 2, "exp": "Course answer: brain infarcts can be pale (anemic) or hemorrhagic (reperfusion).", "ar": "المخ قد يظهر احتشاءً شاحبًا أو أحمر (نزفيًا)."}, {"id": "c4_m27", "ch": 4, "p": "P20", "type": "mcq", "num": "27", "q": "'Nutmeg liver' is a gross pathological finding characteristic of:", "opts": ["Jaundice.", "Chronic passive venous congestion.", "Cirrhosis.", "Hepatocellular carcinoma."], "ans": 1, "exp": "Mottled red-and-pale cut surface from chronic passive venous congestion (usually right-sided heart failure).", "ar": "كبد جوزة الطيب (nutmeg liver) مميز للاحتقان الوريدي المزمن في الكبد."}, {"id": "c4_m28", "ch": 4, "p": "P20", "type": "mcq", "num": "28", "q": "'Heart failure cells' refer to:", "opts": ["Fibrocytes in the myocardium.", "Aschoff giant cells.", "Hemosiderin-laden macrophages in alveoli.", "Hypertrophied cardiac myocytes."], "ans": 2, "exp": "Alveolar macrophages engulf escaped RBCs and store iron as brown hemosiderin.", "ar": "خلايا فشل القلب هي macrophages محملة بالـ hemosiderin داخل الحويصلات الهوائية."}, {"id": "c4_m29", "ch": 4, "p": "P20", "type": "mcq", "num": "29", "q": "In which organ are 'heart failure cells' typically identified?", "opts": ["Heart.", "Lungs.", "Liver.", "Kidney."], "ans": 1, "exp": "Found in the lungs during chronic passive venous congestion (left heart failure).", "ar": "توجد في الرئتين مع فشل البطين الأيسر."}, {"id": "c4_m30", "ch": 4, "p": "P20", "type": "mcq", "num": "30", "q": "Left-sided heart failure primarily results in:", "opts": ["Pulmonary edema.", "Splenic congestion.", "Peripheral leg edema.", "Hepatic congestion."], "ans": 0, "exp": "Left HF backs up into pulmonary veins → pulmonary congestion & edema.", "ar": "فشل القلب الأيسر يؤدي إلى احتقان ووذمة رئوية (pulmonary edema)."}, {"id": "c4_m31", "ch": 4, "p": "P20", "type": "mcq", "num": "31", "q": "In left ventricular failure, which of the following is a characteristic pathological finding?", "opts": ["Passive congestion of the lungs.", "Passive congestion of the liver.", "Active hyperemia of the lungs.", "None of the above."], "ans": 0, "exp": "Passive pulmonary congestion is the classic finding in left ventricular failure.", "ar": "الاحتقان الوريدي السلبي في الرئتين مميز لفشل البطين الأيسر."}, {"id": "c4_m32", "ch": 4, "p": "P20", "type": "mcq", "num": "32", "q": "Active hyperemia may be observed in which of the following situations?", "opts": ["Skeletal muscle during exercise.", "Sites of acute inflammation.", "Gastrointestinal tract postprandially.", "All of the above."], "ans": 3, "exp": "All three involve active arteriolar dilation increasing arterial inflow.", "ar": "كلها أمثلة على زيادة تدفق الدم الشرياني النشط (active hyperemia)."}, {"id": "c4_m33", "ch": 4, "p": "P20", "type": "mcq", "num": "33", "q": "Shock is a critical circulatory disturbance primarily characterized by:", "opts": ["Elevated blood pressure.", "Reduced effective circulating blood volume.", "Hyperthermia.", "Decreased interstitial fluid volume."], "ans": 1, "exp": "Shock leads to systemic hypoperfusion from reduced effective circulating volume/cardiac output.", "ar": "الصدمة (shock) تتميز بانخفاض حجم الدم الفعال ونقص تروية الأنسجة."}, {"id": "c4_t01", "ch": 4, "p": "P21", "type": "tf", "num": "T1", "q": "Hyperemia is a passive process resulting from the obstruction of venous outflow.", "opts": ["True", "False"], "ans": 1, "exp": "False — hyperemia is active (arteriolar dilation); congestion is passive (impaired venous outflow).", "ar": "خطأ — Hyperemia عملية نشطة، بينما Congestion عملية سلبية."}, {"id": "c4_t02", "ch": 4, "p": "P21", "type": "tf", "num": "T2", "q": "Red (hemorrhagic) infarcts commonly occur in loose tissues (like the lung) or organs with a double blood supply.", "opts": ["True", "False"], "ans": 0, "exp": "True.", "ar": "صح."}, {"id": "c4_t03", "ch": 4, "p": "P21", "type": "tf", "num": "T3", "q": "Fat embolism can occur non-traumatically in conditions such as severe fatty liver or acute pancreatitis.", "opts": ["True", "False"], "ans": 0, "exp": "True.", "ar": "صح."}, {"id": "c4_t04", "ch": 4, "p": "P21", "type": "tf", "num": "T4", "q": "Systemic emboli most commonly originate from deep vein thrombosis (DVT) in the legs.", "opts": ["True", "False"], "ans": 1, "exp": "False — systemic emboli usually originate from the left heart; DVT causes pulmonary emboli.", "ar": "خطأ — الجلطات الجهازية من القلب الأيسر، أما DVT فتسبب جلطة الرئة."}, {"id": "c4_t05", "ch": 4, "p": "P21", "type": "tf", "num": "T5", "q": "Cerebral infarcts typically undergo liquefactive necrosis due to the high lipid and enzyme content of the brain.", "opts": ["True", "False"], "ans": 0, "exp": "True.", "ar": "صح."}, {"id": "c4_t06", "ch": 4, "p": "P21", "type": "tf", "num": "T6", "q": "Pitting edema occurs because the edema fluid has a high protein content that binds tightly to tissue elements.", "opts": ["True", "False"], "ans": 1, "exp": "False — protein-rich lymphatic edema is classically non-pitting.", "ar": "خطأ — الوذمة الغنية بالبروتين (lymphedema) تكون غير قابلة للانبعاج (non-pitting)."}, {"id": "c4_t07", "ch": 4, "p": "P21", "type": "tf", "num": "T7", "q": "Petechial hemorrhages are large patches of hemorrhage greater than 1 cm in diameter, usually caused by trauma.", "opts": ["True", "False"], "ans": 1, "exp": "False — petechiae are 1–2 mm pinpoint hemorrhages; ecchymoses exceed 1 cm.", "ar": "خطأ — الـ petechiae حجمها 1–2 مم فقط."}, {"id": "c4_t08", "ch": 4, "p": "P21", "type": "tf", "num": "T8", "q": "Anaphylactic shock is an IgE-mediated reaction that leads to the release of histamine, peripheral vasodilation, and increased vascular permeability.", "opts": ["True", "False"], "ans": 0, "exp": "True.", "ar": "صح."}, {"id": "c4_t09", "ch": 4, "p": "P21", "type": "tf", "num": "T9", "q": "In compensated shock, the body attempts to maintain adequate cerebral and coronary blood supply by redistributing blood flow away from less vital organs.", "opts": ["True", "False"], "ans": 0, "exp": "True.", "ar": "صح."}, {"id": "c4_t10", "ch": 4, "p": "P21", "type": "tf", "num": "T10", "q": "Amniotic fluid embolism is a rare but highly predictable and easily treatable cause of maternal mortality.", "opts": ["True", "False"], "ans": 1, "exp": "False — it is sudden, unpredictable, and life-threatening.", "ar": "خطأ — حالة مفاجئة غير متوقعة وشديدة الخطورة."}, {"id": "c5_m01", "ch": 5, "p": "P23", "type": "mcq", "num": "1", "q": "Dysplasia is best defined as:", "opts": ["Replacement of one mature cell type by another.", "Disordered cellular development with cytologic atypia.", "Uncontrolled growth of cells forming a mass.", "Invasion through the basement membrane."], "ans": 1, "exp": "Dysplasia = disordered growth/maturation with loss of uniformity and polarity (no BM invasion).", "ar": "الـ Dysplasia هو نمو غير منتظم للخلايا مع تغيرات شاذة (cytologic atypia) بدون اختراق الغشاء القاعدي."}, {"id": "c5_m02", "ch": 5, "p": "P23", "type": "mcq", "num": "2", "q": "Which site is least likely to show dysplasia?", "opts": ["Cervix.", "Bronchus.", "Oral mucosa.", "Skeletal muscle."], "ans": 3, "exp": "Dysplasia typically arises in epithelia (cervix, bronchus, oral mucosa), not skeletal muscle.", "ar": "الـ Dysplasia يصيب الأنسجة الطلائية وليس العضلات الهيكلية."}, {"id": "c5_m03", "ch": 5, "p": "P23", "type": "mcq", "num": "3", "q": "Which microscopic feature is not typical of dysplasia?", "opts": ["Increased mitotic figures.", "Loss of basal polarity.", "Nuclear hyperchromasia.", "Invasion of basement membrane."], "ans": 3, "exp": "Basement membrane invasion defines invasive carcinoma, not dysplasia.", "ar": "اختراق الغشاء القاعدي علامة على السرطان الغازي (invasive carcinoma) وليس الـ dysplasia."}, {"id": "c5_m04", "ch": 5, "p": "P23", "type": "mcq", "num": "4", "q": "Carcinoma in situ (CIS) is characterized by:", "opts": ["Invasion into subepithelial connective tissue.", "Full-thickness epithelial atypia without basement membrane invasion.", "Metastasis to regional lymph nodes.", "Stromal desmoplasia."], "ans": 1, "exp": "CIS involves the full thickness of epithelium while the basement membrane remains intact.", "ar": "CIS يصيب كامل سمك النسيج الطلائي لكن بدون اختراق الغشاء القاعدي."}, {"id": "c5_m05", "ch": 5, "p": "P24", "type": "mcq", "num": "5", "q": "The most critical event distinguishing CIS from invasive carcinoma is:", "opts": ["Increased mitotic rate.", "Nuclear pleomorphism.", "Basement membrane invasion.", "Loss of cell adhesion molecules."], "ans": 2, "exp": "Breach/invasion of the basement membrane marks transition to invasive carcinoma.", "ar": "اختراق الغشاء القاعدي هو الحد الفاصل بين CIS والسرطان الغازي."}, {"id": "c5_m06", "ch": 5, "p": "P24", "type": "mcq", "num": "6", "q": "Which of the following is a necessary feature of a neoplasm?", "opts": ["Rapid growth.", "Capsule formation.", "Autonomous, purposeless, excessive and uncontrolled growth even after stimulus removal.", "Presence of necrosis."], "ans": 2, "exp": "Classic definition of neoplasia (persistent excessive autonomous growth).", "ar": "الورم (neoplasm) نمو ذاتي غير متحكم فيه ويستمر حتى بعد زوال المسبب."}, {"id": "c5_m07", "ch": 5, "p": "P24", "type": "mcq", "num": "7", "q": "A '-oma' suffix usually indicates a:", "opts": ["Malignant epithelial tumor.", "Benign tumor.", "Sarcoma.", "Hematologic malignancy."], "ans": 1, "exp": "'-oma' usually denotes a benign tumor (with exceptions like melanoma, lymphoma, hepatoma).", "ar": "اللاحقة '-oma' تشير عادةً لورم حميد (مع استثناءات مشهورة مثل melanoma)."}, {"id": "c5_m08", "ch": 5, "p": "P24", "type": "mcq", "num": "8", "q": "Which of the following is a malignant tumor with an '-oma' suffix?", "opts": ["Lipoma.", "Adenoma.", "Melanoma.", "Papilloma."], "ans": 2, "exp": "Melanoma (along with lymphoma, seminoma) is malignant despite ending in '-oma'.", "ar": "الـ Melanoma ورم خبيث رغم انتهائه بـ '-oma'."}, {"id": "c5_m09", "ch": 5, "p": "P24", "type": "mcq", "num": "9", "q": "A benign tumor of smooth muscle is called a:", "opts": ["Leiomyosarcoma.", "Rhabdomyoma.", "Leiomyoma.", "Fibroma."], "ans": 2, "exp": "Leiomyoma = benign smooth muscle; Leiomyosarcoma = malignant smooth muscle.", "ar": "الورم الحميد في العضلات الملساء يسمى Leiomyoma."}, {"id": "c5_m10", "ch": 5, "p": "P24", "type": "mcq", "num": "10", "q": "A malignant tumor of adipose tissue is called:", "opts": ["Lipoma.", "Liposarcoma.", "Adenocarcinoma.", "Fibrosarcoma."], "ans": 1, "exp": "Liposarcoma = malignant tumor of fat tissue.", "ar": "الورم الخبيث في النسيج الدهني يسمى Liposarcoma."}, {"id": "c5_m11", "ch": 5, "p": "P24", "type": "mcq", "num": "11", "q": "The term 'anaplasia' refers to:", "opts": ["Increased cell division.", "Loss of differentiation.", "Apoptosis of tumor cells.", "Stromal fibrosis."], "ans": 1, "exp": "Anaplasia = lack/loss of differentiation, a hallmark of malignancy.", "ar": "الـ Anaplasia تعني فقدان التمايز الخلوي (loss of differentiation)."}, {"id": "c5_m12", "ch": 5, "p": "P24", "type": "mcq", "num": "12", "q": "Which feature is most characteristic of malignant tumors?", "opts": ["Slow growth.", "Encapsulation.", "Uniform cell size.", "Metastasis."], "ans": 3, "exp": "Metastasis is the single most reliable feature distinguishing malignant from benign tumors.", "ar": "الانتشار (Metastasis) هو أهم صفة تفرّق الأورام الخبيثة عن الحميدة."}, {"id": "c5_m13", "ch": 5, "p": "P24", "type": "mcq", "num": "13", "q": "Which gross feature favors a benign tumor?", "opts": ["Necrosis and hemorrhage.", "Irregular, infiltrative borders.", "Well-circumscribed, encapsulated mass.", "Large size at presentation."], "ans": 2, "exp": "Benign tumors are typically well-circumscribed, encapsulated, and movable.", "ar": "الأورام الحميدة غالبًا محددة المعالم ومحاطة بكبسولة."}, {"id": "c5_m14", "ch": 5, "p": "P24", "type": "mcq", "num": "14", "q": "Atypical mitoses are commonly seen in:", "opts": ["Hyperplasia.", "Metaplasia.", "Benign tumors.", "Malignant tumors."], "ans": 3, "exp": "Abnormal/atypical mitotic figures strongly indicate malignancy.", "ar": "الانقسامات غير الطبيعية (atypical mitoses) مميزة للأورام الخبيثة."}, {"id": "c5_m15", "ch": 5, "p": "P25", "type": "mcq", "num": "15", "q": "'Pleomorphism' in tumor pathology means:", "opts": ["Increased cytoplasm.", "Variation in cell size and shape.", "Loss of stromal support.", "Keratin pearl formation."], "ans": 1, "exp": "Pleomorphism = marked variation in size and shape of cells and nuclei.", "ar": "الـ Pleomorphism هو تفاوت أحجام وأشكال الخلايا والأنوية."}, {"id": "c5_m16", "ch": 5, "p": "P25", "type": "mcq", "num": "16", "q": "Which tumor is considered locally malignant (invasive but rarely metastasizes)?", "opts": ["Osteosarcoma.", "Basal cell carcinoma.", "Squamous cell carcinoma.", "Adenocarcinoma of lung."], "ans": 1, "exp": "Basal cell carcinoma (rodent ulcer) invades locally but almost never metastasizes.", "ar": "سرطان الخلايا القاعدية (BCC) خبيث موضعيًا ونادرًا ما ينتشر."}, {"id": "c5_m17", "ch": 5, "p": "P25", "type": "mcq", "num": "17", "q": "Portal venous spread most commonly leads to metastasis in the:", "opts": ["Lung.", "Brain.", "Liver.", "Bone."], "ans": 2, "exp": "GI tract tumors drain via the portal vein straight to the liver.", "ar": "الانتشار عبر الوريد البابي يذهب مباشرة إلى الكبد (Liver)."}, {"id": "c5_m18", "ch": 5, "p": "P25", "type": "mcq", "num": "18", "q": "Which tumor most commonly spreads via lymphatics?", "opts": ["Osteosarcoma.", "Leiomyosarcoma.", "Squamous cell carcinoma.", "Rhabdomyosarcoma."], "ans": 2, "exp": "Carcinomas characteristically spread early via lymphatics; sarcomas via blood.", "ar": "الـ Carcinomas تنتشر غالبًا عبر الليمفاويات."}, {"id": "c5_m19", "ch": 5, "p": "P25", "type": "mcq", "num": "19", "q": "Which is a benign epithelial tumor?", "opts": ["Carcinoma.", "Papilloma.", "Sarcoma.", "Lymphoma."], "ans": 1, "exp": "Papilloma is a benign epithelial tumor forming finger-like projections.", "ar": "الـ Papilloma ورم طلائي حميد."}, {"id": "c5_m20", "ch": 5, "p": "P25", "type": "mcq", "num": "20", "q": "Which of the following is NOT a premalignant condition?", "opts": ["Metaplasia.", "Dysplasia.", "Hyperplasia.", "Neoplasia."], "ans": 3, "exp": "Neoplasia is already a true tumor, not a premalignant lesion.", "ar": "الـ Neoplasia ورم فعلي بالفعل وليس حالة ما قبل السرطان."}, {"id": "c5_m21", "ch": 5, "p": "P25", "type": "mcq", "num": "21", "q": "In grading tumors, 'Grade I' means:", "opts": ["Poorly differentiated.", "Undifferentiated.", "Well differentiated.", "Metastatic."], "ans": 2, "exp": "Grade I = well differentiated; Grade IV = undifferentiated (anaplastic).", "ar": "الدرجة الأولى (Grade I) تعني تمايزًا جيدًا (well differentiated)."}, {"id": "c5_m22", "ch": 5, "p": "P25", "type": "mcq", "num": "22", "q": "Which microscopic feature suggests malignancy?", "opts": ["Uniform nuclei.", "Low nucleo-cytoplasmic ratio.", "Loss of basal polarity.", "Encapsulated growth pattern."], "ans": 2, "exp": "Loss of polarity, high N:C ratio, hyperchromasia, and atypical mitoses favor malignancy.", "ar": "فقدان قطبية الخلايا (loss of polarity) يشير للخباثة."}, {"id": "c5_m23", "ch": 5, "p": "P25", "type": "mcq", "num": "23", "q": "Enchondroma most commonly affects:", "opts": ["Skull bones.", "Vertebrae.", "Short bones of hands and feet.", "Ribs."], "ans": 2, "exp": "Enchondroma is a benign cartilage tumor classically in short tubular bones of hands and feet.", "ar": "الـ Enchondroma يصيب غالبًا العظام القصيرة لليدين والقدمين."}, {"id": "c5_m24", "ch": 5, "p": "P26", "type": "mcq", "num": "24", "q": "Which vascular tumor consists of wide, blood-filled, endothelial-lined spaces separated by fibrous tissue?", "opts": ["Cavernous hemangioma.", "Capillary hemangioma.", "Pyogenic granuloma.", "Glomus tumor."], "ans": 0, "exp": "Cavernous hemangioma has large, dilated vascular channels.", "ar": "الـ Cavernous hemangioma يتميز بفراغات دموية واسعة مبطنة بـ endothelium."}, {"id": "c5_m25", "ch": 5, "p": "P26", "type": "mcq", "num": "25", "q": "Sarcomas differ from carcinomas in that sarcomas usually:", "opts": ["Occur in older adults.", "Metastasize via lymphatics.", "Are more common than carcinomas.", "Spread early via hematogenous route."], "ans": 3, "exp": "Sarcomas are rarer, occur in younger patients, and spread early via blood.", "ar": "الـ Sarcomas تنتشر مبكرًا عن طريق الدم (hematogenous)."}, {"id": "c5_m26", "ch": 5, "p": "P26", "type": "mcq", "num": "26", "q": "A tumor composed of mature tissues derived from all three germ layers (ectoderm, mesoderm & endoderm) is called a:", "opts": ["Hamartoma.", "Choristoma.", "Teratoma.", "Carcinosarcoma."], "ans": 2, "exp": "Teratoma derives from >1 (often all three) embryonic germ layers.", "ar": "الـ Teratoma يحتوي أنسجة من الطبقات الجنينية الثلاث."}, {"id": "c5_m27", "ch": 5, "p": "P26", "type": "mcq", "num": "27", "q": "The most specific warning sign for malignant melanoma is:", "opts": ["Symmetry.", "Uniform brown color.", "Diameter < 5 mm.", "Evolution (change over time)."], "ans": 3, "exp": "ABCDE rule: Asymmetry, Border irregularity, Color variation, Diameter >6mm, Evolution (change).", "ar": "التغير مع الوقت (Evolution) أهم علامة تحذيرية في الميلانوما."}, {"id": "c5_m28", "ch": 5, "p": "P26", "type": "mcq", "num": "28", "q": "The strongest epidemiologic risk factor for most cancers is:", "opts": ["Smoking.", "Diet.", "Age.", "Viral infection."], "ans": 2, "exp": "Increasing age is the single strongest risk factor for most cancers.", "ar": "التقدم في العمر (Age) أقوى عامل خطر إحصائي لمعظم السرطانات."}, {"id": "c5_m29", "ch": 5, "p": "P26", "type": "mcq", "num": "29", "q": "Which cancer is more common in men than women (worldwide)?", "opts": ["Breast cancer.", "Thyroid cancer.", "Ovarian cancer.", "Prostate cancer."], "ans": 3, "exp": "Prostate cancer occurs exclusively in men.", "ar": "سرطان البروستاتا يصيب الرجال فقط."}, {"id": "c5_m30", "ch": 5, "p": "P26", "type": "mcq", "num": "30", "q": "Barrett's esophagus predisposes to:", "opts": ["Gastric lymphoma.", "Esophageal adenocarcinoma.", "Squamous cell carcinoma of the tongue.", "Hepatocellular carcinoma."], "ans": 1, "exp": "Intestinal columnar metaplasia in Barrett's esophagus increases risk of esophageal adenocarcinoma.", "ar": "مريء باريت يزيد خطر الإصابة بـ esophageal adenocarcinoma."}, {"id": "c5_m31", "ch": 5, "p": "P26", "type": "mcq", "num": "31", "q": "Which hormonal association is correct?", "opts": ["Estrogen reduced risk of endometrial cancer.", "Testosterone reduced risk of prostate cancer.", "Unopposed estrogen → increased risk of endometrial cancer.", "Progesterone → increased risk of breast cancer."], "ans": 2, "exp": "Unopposed estrogen stimulates endometrial hyperplasia and carcinoma.", "ar": "زيادة الإستروجين دون بروجستيرون ترفع خطر سرطان بطانة الرحم."}, {"id": "c5_m32", "ch": 5, "p": "P26", "type": "mcq", "num": "32", "q": "Activation of which gene converts a proto-oncogene to an oncogene?", "opts": ["TP53.", "RB1.", "RAS.", "BRCA2."], "ans": 2, "exp": "RAS is a classic proto-oncogene; TP53/RB1 are tumor suppressors; BRCA2 is DNA repair.", "ar": "جين RAS هو proto-oncogene يتحول لـ oncogene عند تنشيطه."}, {"id": "c5_m33", "ch": 5, "p": "P27", "type": "mcq", "num": "33", "q": "TP53 (p53) is:", "opts": ["DNA repair gene.", "Anti-apoptotic.", "Anti-oncogene (tumor suppressor).", "Oncogene."], "ans": 2, "exp": "TP53 is the 'guardian of the genome', a key tumor suppressor (anti-oncogene).", "ar": "TP53 جين مثبط للأورام (anti-oncogene / tumor suppressor)."}, {"id": "c5_m34", "ch": 5, "p": "P27", "type": "mcq", "num": "34", "q": "A defect in BRCA1 or BRCA2 genes primarily affects:", "opts": ["Cell membrane receptors.", "Angiogenesis.", "DNA repair.", "Telomerase activity."], "ans": 2, "exp": "BRCA1/BRCA2 are DNA repair genes (mutations increase breast/ovarian cancer risk).", "ar": "جينات BRCA1 وBRCA2 مسؤولة عن إصلاح الحمض النووي (DNA repair)."}, {"id": "c5_m35", "ch": 5, "p": "P27", "type": "mcq", "num": "35", "q": "Grading of a tumor assesses:", "opts": ["Size and spread.", "Patient age and performance status.", "Microscopic degree of differentiation.", "Serum tumor markers."], "ans": 2, "exp": "Grading = microscopic differentiation; Staging = clinical size/spread (TNM).", "ar": "الـ Grading يقيم درجة تمايز الخلايا تحت الميكروسكوب."}, {"id": "c5_m36", "ch": 5, "p": "P27", "type": "mcq", "num": "36", "q": "Grading a tumor with undifferentiated cells is:", "opts": ["Grade I.", "Grade II.", "Grade III.", "Grade IV."], "ans": 3, "exp": "Grade IV represents undifferentiated/anaplastic tumors.", "ar": "الدرجة الرابعة (Grade IV) تعني خلايا غير متمايزة (undifferentiated)."}, {"id": "c5_m37", "ch": 5, "p": "P27", "type": "mcq", "num": "37", "q": "In the TNM staging system, 'M' indicates:", "opts": ["Primary tumor size.", "Microscopic tumor only.", "Regional lymph node metastasis.", "Distant metastasis."], "ans": 3, "exp": "T = primary Tumor size; N = regional lymph Nodes; M = distant Metastasis.", "ar": "T حجم الورم، N العقد الليمفاوية، M الانتشار البعيد."}, {"id": "c5_t01", "ch": 5, "p": "P27", "type": "tf", "num": "T1", "q": "Dysplasia is defined as replacement of one mature cell type by another.", "opts": ["True", "False"], "ans": 1, "exp": "False — that defines metaplasia.", "ar": "خطأ — هذا تعريف metaplasia."}, {"id": "c5_t02", "ch": 5, "p": "P27", "type": "tf", "num": "T2", "q": "Invasion of the basement membrane is a feature of dysplasia.", "opts": ["True", "False"], "ans": 1, "exp": "False — basement membrane invasion indicates invasive carcinoma.", "ar": "خطأ — اختراق الغشاء القاعدي يعني سرطانًا غازيًا."}, {"id": "c5_t03", "ch": 5, "p": "P27", "type": "tf", "num": "T3", "q": "High-grade dysplasia involves the full thickness of epithelium without basement membrane invasion.", "opts": ["True", "False"], "ans": 0, "exp": "True — course key treats full-thickness noninvasive atypia (CIS) as true here.", "ar": "صح (حسب مفتاح إجابة المنهج)."}, {"id": "c5_t04", "ch": 5, "p": "P27", "type": "tf", "num": "T4", "q": "Carcinoma in situ (CIS) is characterized by invasion into underlying connective tissue.", "opts": ["True", "False"], "ans": 1, "exp": "False — the basement membrane stays intact in CIS.", "ar": "خطأ — لا يوجد اختراق للغشاء القاعدي في CIS."}, {"id": "c5_t05", "ch": 5, "p": "P27", "type": "tf", "num": "T5", "q": "A benign tumor of smooth muscle is called a leiomyosarcoma.", "opts": ["True", "False"], "ans": 1, "exp": "False — benign is leiomyoma; malignant is leiomyosarcoma.", "ar": "خطأ — الحميد leiomyoma والخبيث leiomyosarcoma."}, {"id": "c5_t06", "ch": 5, "p": "P27", "type": "tf", "num": "T6", "q": "Anaplasia refers to loss of cellular differentiation.", "opts": ["True", "False"], "ans": 0, "exp": "True.", "ar": "صح."}, {"id": "c5_t07", "ch": 5, "p": "P27", "type": "tf", "num": "T7", "q": "Metastasis is the most reliable feature distinguishing benign from malignant tumors.", "opts": ["True", "False"], "ans": 0, "exp": "True.", "ar": "صح."}, {"id": "c5_t08", "ch": 5, "p": "P27", "type": "tf", "num": "T8", "q": "Atypical mitoses are commonly seen in benign tumors.", "opts": ["True", "False"], "ans": 1, "exp": "False — atypical mitoses favor malignant tumors.", "ar": "خطأ — مميزة للأورام الخبيثة."}, {"id": "c5_t09", "ch": 5, "p": "P27", "type": "tf", "num": "T9", "q": "Pleomorphism means variation in cell size and shape.", "opts": ["True", "False"], "ans": 0, "exp": "True.", "ar": "صح."}, {"id": "c5_t10", "ch": 5, "p": "P27", "type": "tf", "num": "T10", "q": "Basal cell carcinoma frequently metastasizes to distant sites.", "opts": ["True", "False"], "ans": 1, "exp": "False — basal cell carcinoma rarely metastasizes.", "ar": "خطأ — نادرًا ما ينتشر بعيدًا."}, {"id": "c5_t11", "ch": 5, "p": "P27", "type": "tf", "num": "T11", "q": "Krukenberg tumor results from transcoelomic spread (e.g., ovarian metastasis from gastric cancer).", "opts": ["True", "False"], "ans": 0, "exp": "True — transcoelomic spread is the course answer for this example.", "ar": "صح."}, {"id": "c5_t12", "ch": 5, "p": "P27", "type": "tf", "num": "T12", "q": "Squamous cell carcinoma commonly spreads via lymphatics.", "opts": ["True", "False"], "ans": 0, "exp": "True — lymphatic spread is typical of carcinomas.", "ar": "صح."}, {"id": "c5_t13", "ch": 5, "p": "P27", "type": "tf", "num": "T13", "q": "'Grade I' tumors are well-differentiated.", "opts": ["True", "False"], "ans": 0, "exp": "True.", "ar": "صح."}, {"id": "c5_t14", "ch": 5, "p": "P27", "type": "tf", "num": "T14", "q": "Cachexia is a common cause of death in patients with malignant tumors.", "opts": ["True", "False"], "ans": 0, "exp": "True.", "ar": "صح."}];
+const CHAPTERS = {"0": "All Chapters", "1": "Ch 1: Cell Injury", "2": "Ch 2: Inflammation", "3": "Ch 3: Healing & Repair", "4": "Ch 4: Circulation", "5": "Ch 5: Neoplasia"};
+const STORE_KEY = "gp_book_quiz_v2";
+const NAME_PREFIX = "GP_QUIZ_STATE:";
+
+function encodeState(obj) {
+  try { return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); } catch { return ""; }
+}
+function decodeState(str) {
+  try { return JSON.parse(decodeURIComponent(escape(atob(str)))); } catch { return null; }
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) { const p = JSON.parse(raw); if (p && typeof p === "object") return p; }
+  } catch {}
+  try {
+    const raw = sessionStorage.getItem(STORE_KEY);
+    if (raw) { const p = JSON.parse(raw); if (p && typeof p === "object") return p; }
+  } catch {}
+  try {
+    if (window.name && window.name.startsWith(NAME_PREFIX)) {
+      const p = JSON.parse(window.name.slice(NAME_PREFIX.length));
+      if (p && typeof p === "object") return p;
+    }
+  } catch {}
+  try {
+    if (location.hash && location.hash.startsWith("#s=")) {
+      const p = decodeState(location.hash.slice(3));
+      if (p && typeof p === "object") return p;
+    }
+  } catch {}
+  return {};
+}
+
+let state = loadState();
+let answers = state.answers || {};
+let activeCh = state.ch ?? 1;
+let activeType = state.type || "all";
+let currentIdx = state.idx || 0;
+let order = null;
+let theme = state.theme || "dark";
+let resetArmed = false;
+let resetTimer = null;
+
+document.documentElement.setAttribute("data-theme", theme);
+document.getElementById("theme-btn").textContent = theme === "dark" ? "Light" : "Dark";
+
+function showSaveBadge(msg) {
+  const el = document.getElementById("save-status");
+  if (el) el.textContent = msg;
+}
+
+function saveState() {
+  const payload = { answers, ch: activeCh, type: activeType, idx: currentIdx, theme };
+  const raw = JSON.stringify(payload);
+  let savedWhere = [];
+  try { localStorage.setItem(STORE_KEY, raw); savedWhere.push("local"); } catch {}
+  try { sessionStorage.setItem(STORE_KEY, raw); savedWhere.push("session"); } catch {}
+  try { window.name = NAME_PREFIX + raw; savedWhere.push("tab"); } catch {}
+  try {
+    const enc = encodeState(payload);
+    if (enc) history.replaceState(null, "", "#s=" + enc);
+  } catch {}
+  showSaveBadge(savedWhere.length ? "Saved ✓" : "URL Saved ✓");
+}
+function getFiltered() {
+  let list = ALL_Q.filter(q => (activeCh === 0 || q.ch === activeCh));
+  if (activeType === "mcq") list = list.filter(q => q.type === "mcq");
+  else if (activeType === "tf") list = list.filter(q => q.type === "tf");
+  else if (activeType === "wrong") list = list.filter(q => answers[q.id] !== undefined && answers[q.id] !== q.ans);
+  if (order) {
+    const posMap = new Map(order.map((id, i) => [id, i]));
+    list = [...list].sort((a, b) => (posMap.get(a.id) ?? 9999) - (posMap.get(b.id) ?? 9999));
+  }
+  return list;
+}
+
+function buildChFilters() {
+  const el = document.getElementById("ch-filters");
+  el.innerHTML = "";
+  Object.entries(CHAPTERS).forEach(([k, label]) => {
+    const chNum = Number(k);
+    const cnt = chNum === 0 ? ALL_Q.length : ALL_Q.filter(q => q.ch === chNum).length;
+    const b = document.createElement("button");
+    b.className = "chip" + (activeCh === chNum ? " active" : "");
+    b.textContent = `${label} (${cnt})`;
+    b.onclick = () => {
+      activeCh = chNum; currentIdx = 0; order = null;
+      window.addEventListener('beforeunload',()=>{try{saveState();}catch{}});
+window.addEventListener('pagehide',()=>{try{saveState();}catch{}});
+buildChFilters(); render(); saveState();
+    };
+    el.appendChild(b);
+  });
+}
+
+document.querySelectorAll("#type-filters .chip").forEach(b => {
+  if (b.dataset.type === activeType) b.classList.add("active");
+  else b.classList.remove("active");
+  b.onclick = () => {
+    document.querySelectorAll("#type-filters .chip").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    activeType = b.dataset.type; currentIdx = 0; render(); saveState();
+  };
+});
+
+function updateStats(list) {
+  let done = 0, ok = 0, bad = 0;
+  list.forEach(q => {
+    if (answers[q.id] !== undefined) {
+      done++;
+      if (answers[q.id] === q.ans) ok++; else bad++;
+    }
+  });
+  document.getElementById("s-done").textContent = done;
+  document.getElementById("s-total").textContent = list.length;
+  document.getElementById("s-ok").textContent = ok;
+  document.getElementById("s-bad").textContent = bad;
+  const pct = list.length ? Math.round((done / list.length) * 100) : 0;
+  document.getElementById("progress-bar").style.width = pct + "%";
+}
+
+function renderGrid(list) {
+  const g = document.getElementById("q-grid");
+  g.innerHTML = "";
+  list.forEach((q, i) => {
+    const d = document.createElement("button");
+    d.className = "q-dot";
+    if (i === currentIdx) d.classList.add("current");
+    if (answers[q.id] !== undefined) d.classList.add(answers[q.id] === q.ans ? "ok" : "bad");
+    d.textContent = q.num;
+    d.onclick = () => { currentIdx = i; render(); saveState(); };
+    g.appendChild(d);
+  });
+}
+
+function render() {
+  const list = getFiltered();
+  updateStats(list);
+  const card = document.getElementById("quiz-card");
+  if (!list.length) {
+    document.getElementById("meta-ch").textContent = CHAPTERS[activeCh];
+    document.getElementById("meta-pos").textContent = "0 / 0";
+    document.getElementById("q-text").textContent = activeType === "wrong"
+      ? "🎉 No wrong answers in this filter yet!"
+      : "No questions match this filter.";
+    document.getElementById("options").innerHTML = "";
+    document.getElementById("feedback").className = "feedback";
+    document.getElementById("prev-btn").disabled = true;
+    document.getElementById("next-btn").disabled = true;
+    renderGrid([]);
+    return;
+  }
+  if (currentIdx >= list.length) currentIdx = list.length - 1;
+  if (currentIdx < 0) currentIdx = 0;
+
+  const q = list[currentIdx];
+  const chosen = answers[q.id];
+  const letters = ["A","B","C","D","E"];
+
+  document.getElementById("meta-ch").textContent =
+    `${CHAPTERS[q.ch]} · ${q.p} · ${q.type === "tf" ? "True/False" : "MCQ"} #${q.num}`;
+  document.getElementById("meta-pos").textContent = `${currentIdx + 1} / ${list.length}`;
+  document.getElementById("q-text").textContent = q.q;
+
+  const optWrap = document.getElementById("options");
+  optWrap.innerHTML = "";
+  q.opts.forEach((optText, i) => {
+    const btn = document.createElement("button");
+    btn.className = "opt";
+    const lbl = q.type === "tf" ? (i === 0 ? "T" : "F") : letters[i];
+    btn.innerHTML = `<span class="letter">${lbl}</span><span>${optText}</span>`;
+    if (chosen !== undefined) {
+      btn.disabled = true;
+      if (i === q.ans) btn.classList.add("correct");
+      else if (i === chosen && chosen !== q.ans) btn.classList.add("wrong");
+    } else {
+      btn.onclick = () => {
+        answers[q.id] = i;
+        saveState();
+        render();
+      };
+    }
+    optWrap.appendChild(btn);
+  });
+
+  const fb = document.getElementById("feedback");
+  if (chosen !== undefined) {
+    const isOk = chosen === q.ans;
+    fb.className = "feedback show " + (isOk ? "ok" : "bad");
+    const corrLbl = q.type === "tf" ? q.opts[q.ans] : `${letters[q.ans]}) ${q.opts[q.ans]}`;
+    document.getElementById("fb-title").textContent = isOk
+      ? "✓ Correct!"
+      : `✗ Incorrect — Correct answer: ${corrLbl}`;
+    document.getElementById("fb-en").textContent = q.exp;
+    document.getElementById("fb-ar").textContent = q.ar;
+  } else {
+    fb.className = "feedback";
+  }
+
+  document.getElementById("prev-btn").disabled = currentIdx === 0;
+  document.getElementById("next-btn").disabled = currentIdx >= list.length - 1;
+  renderGrid(list);
+}
+
+document.getElementById("prev-btn").onclick = () => {
+  currentIdx--; render(); saveState();
+};
+document.getElementById("next-btn").onclick = () => {
+  currentIdx++; render(); saveState();
+};
+document.getElementById("grid-btn").onclick = () => {
+  document.getElementById("q-grid").classList.toggle("show");
+};
+document.getElementById("shuffle-btn").onclick = () => {
+  const ids = ALL_Q.map(q => q.id);
+  for (let i = ids.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+  }
+  order = ids; currentIdx = 0; render();
+};
+document.getElementById("theme-btn").onclick = () => {
+  theme = theme === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", theme);
+  document.getElementById("theme-btn").textContent = theme === "dark" ? "Light" : "Dark";
+  saveState();
+};
+document.getElementById("reset-btn").onclick = () => {
+  const btn = document.getElementById("reset-btn");
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = "Sure?";
+    btn.style.borderColor = "var(--bad)";
+    btn.style.color = "var(--bad)";
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => {
+      resetArmed = false;
+      btn.textContent = "Reset";
+      btn.style.borderColor = "";
+      btn.style.color = "";
+    }, 3000);
+    return;
+  }
+  resetArmed = false;
+  clearTimeout(resetTimer);
+  btn.textContent = "Reset";
+  btn.style.borderColor = "";
+  btn.style.color = "";
+  answers = {};
+  currentIdx = 0;
+  try { localStorage.removeItem(STORE_KEY); } catch {}
+  try { sessionStorage.removeItem(STORE_KEY); } catch {}
+  try { window.name = ""; } catch {}
+  try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+  showSaveBadge("Cleared");
+  render();
+};
+
+document.getElementById("export-btn").onclick = () => {
+  const payload = JSON.stringify({ answers, ch: activeCh, type: activeType, idx: currentIdx, theme }, null, 2);
+  const blob = new Blob([payload], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "gp_quiz_progress.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showSaveBadge("Exported ✓");
+};
+
+document.getElementById("import-btn").onclick = () => {
+  document.getElementById("import-file").click();
+};
+document.getElementById("import-file").onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const p = JSON.parse(r.result);
+      if (p && typeof p === "object") {
+        answers = p.answers || {};
+        activeCh = p.ch ?? activeCh;
+        activeType = p.type || activeType;
+        currentIdx = p.idx || 0;
+        if (p.theme) {
+          theme = p.theme;
+          document.documentElement.setAttribute("data-theme", theme);
+          document.getElementById("theme-btn").textContent = theme === "dark" ? "Light" : "Dark";
+        }
+        window.addEventListener('beforeunload',()=>{try{saveState();}catch{}});
+window.addEventListener('pagehide',()=>{try{saveState();}catch{}});
+buildChFilters();
+        document.querySelectorAll("#type-filters .chip").forEach(b => {
+          b.classList.toggle("active", b.dataset.type === activeType);
+        });
+        saveState();
+        render();
+        showSaveBadge("Imported ✓");
+      }
+    } catch {
+      showSaveBadge("Invalid file");
+    }
+  };
+  r.readAsText(file);
+  e.target.value = "";
+};
+
+document.addEventListener("keydown", e => {
+  const list = getFiltered();
+  if (!list.length) return;
+  const q = list[currentIdx];
+  if (e.key === "ArrowRight" || (e.key === "Enter" && answers[q.id] !== undefined)) {
+    if (currentIdx < list.length - 1) { currentIdx++; render(); saveState(); }
+  } else if (e.key === "ArrowLeft") {
+    if (currentIdx > 0) { currentIdx--; render(); saveState(); }
+  } else if (answers[q.id] === undefined) {
+    const k = e.key.toLowerCase();
+    let pick = -1;
+    if (["1","2","3","4","5"].includes(k)) pick = Number(k) - 1;
+    else if (q.type === "tf" && k === "t") pick = 0;
+    else if (q.type === "tf" && k === "f") pick = 1;
+    else if (["a","b","c","d","e"].includes(k)) pick = k.charCodeAt(0) - 97;
+    if (pick >= 0 && pick < q.opts.length) {
+      answers[q.id] = pick; saveState(); render();
+    }
+  }
+});
+
+window.addEventListener('beforeunload',()=>{try{saveState();}catch{}});
+window.addEventListener('pagehide',()=>{try{saveState();}catch{}});
+buildChFilters();
+render();
+</script>
+</body>
+</html>
